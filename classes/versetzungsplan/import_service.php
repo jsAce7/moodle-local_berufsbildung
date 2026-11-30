@@ -104,7 +104,7 @@ class import_service {
         bool $testlauf = false,
         bool $rueckgangbestaetigt = false
     ): array {
-        $hash = hash('sha256', $csvinhalt . "\x00" . $this->zuordnungs_fingerabdruck() . "\x00" . $this->konten_fingerabdruck());
+        $hash = $this->lieferungs_hash($csvinhalt);
         $letztererfolgreicher = $this->letzter_erfolgreicher_import();
 
         if ($letztererfolgreicher !== null && $letztererfolgreicher->get('daten_hash') === $hash) {
@@ -234,7 +234,7 @@ class import_service {
         $einsaetzeerzeugt = $this->schreiben(
             $aufgeloest['nachuserid'],
             $quelle,
-            $hash,
+            $csvinhalt,
             $ausgefuehrtvon,
             $geparst['zeilen_gelesen'],
             $personenverarbeitet,
@@ -768,7 +768,7 @@ class import_service {
      *
      * @param array $nachuserid Struktur: array<int,array>
      * @param string $quelle
-     * @param string $hash
+     * @param string $csvinhalt Roher CSV-Text, fuer den Hash
      * @param int $ausgefuehrtvon
      * @param int $zeilengelesen
      * @param int $personenverarbeitet
@@ -781,7 +781,7 @@ class import_service {
     private function schreiben(
         array $nachuserid,
         string $quelle,
-        string $hash,
+        string $csvinhalt,
         int $ausgefuehrtvon,
         int $zeilengelesen,
         int $personenverarbeitet,
@@ -822,9 +822,12 @@ class import_service {
             }
         }
 
+        // Erst nach dem Anlegen der fehlenden Bloecke: sonst gaelte dieselbe
+        // Datei beim naechsten Mal als geaendert, nur weil dieser Lauf die
+        // Bloecke angelegt hat (blocknummern_fingerabdruck()).
         $import = new plan_import(0, (object) [
             'quelle' => $quelle,
-            'daten_hash' => $hash,
+            'daten_hash' => $this->lieferungs_hash($csvinhalt),
             'zeitpunkt' => time(),
             'ausgefuehrt_von' => $ausgefuehrtvon,
             'zeilen_gelesen' => $zeilengelesen,
@@ -861,6 +864,7 @@ class import_service {
                 $neuereinsatz = new einsatz(0, (object) [
                     'userid' => $userid,
                     'blockid' => $blockidsnachnummer[$eintrag['block']],
+                    'blocknummer' => $eintrag['block'],
                     'von' => $eintrag['von'],
                     'bis' => $eintrag['bis'],
                     'kw_von' => $eintrag['kw_von'],
@@ -989,6 +993,41 @@ class import_service {
         );
 
         return $zeile->anzahl . ':' . $zeile->letzteaenderung;
+    }
+
+    /**
+     * Erkennt eine unveraenderte Lieferung: dieselbe Datei bei unveraenderten
+     * Zuordnungen, Konten und Blocknummern - alles, wovon das Aufloesen der
+     * Zeilen abhaengt.
+     *
+     * @param string $csvinhalt Roher CSV-Text
+     * @return string
+     */
+    private function lieferungs_hash(string $csvinhalt): string {
+        return hash('sha256', $csvinhalt
+            . "\x00" . $this->zuordnungs_fingerabdruck()
+            . "\x00" . $this->konten_fingerabdruck()
+            . "\x00" . $this->blocknummern_fingerabdruck());
+    }
+
+    /**
+     * Welcher Block welche Nummer traegt. Die Lieferung nennt Bloecke ueber
+     * ihre Nummer, ein Einsatz verweist aber auf die Block-ID, die beim Import
+     * aufgeloest wurde. Werden in Moodle Nummern getauscht oder korrigiert,
+     * muss dieselbe Datei neu verarbeitet werden - sonst zeigen die Einsaetze
+     * weiter auf den Block, der die Nummer frueher trug. Name, Kurs oder
+     * Aktiv-Status aendern die Aufloesung nicht und zaehlen deshalb nicht.
+     */
+    private function blocknummern_fingerabdruck(): string {
+        global $DB;
+
+        $nummern = $DB->get_records_menu(block::TABLE, null, 'id', 'id, nummer');
+        $paare = [];
+        foreach ($nummern as $id => $nummer) {
+            $paare[] = $id . ':' . $nummer;
+        }
+
+        return hash('sha256', implode("\x00", $paare));
     }
 
     /**

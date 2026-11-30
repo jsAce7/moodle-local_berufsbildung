@@ -637,5 +637,34 @@ function xmldb_local_berufsbildung_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112300, 'local', 'berufsbildung');
     }
 
+    if ($oldversion < 2026113000) {
+        // Der Einsatz merkt sich die Blocknummer aus der Versetzungsplan-Zelle.
+        // Werden in Moodle Nummern getauscht oder korrigiert, wandert er zum
+        // Block, der die Nummer jetzt traegt (service\block_nummer_service),
+        // ohne auf die naechste Lieferung zu warten.
+        $table = new xmldb_table('local_berufsbildung_einsatz');
+        $field = new xmldb_field('blocknummer', XMLDB_TYPE_CHAR, '20', null, null, null, null, 'blockid');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        $index = new xmldb_index('blocknummer', XMLDB_INDEX_NOTUNIQUE, ['blocknummer']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+
+        // Die Zelle der bisherigen Einsaetze ist nicht gespeichert. Die beste
+        // Annahme ist die heutige Nummer ihres Blocks; die naechste Lieferung
+        // schreibt fuer ihren Zeitraum ohnehin die gelieferte.
+        $DB->execute(
+            'UPDATE {local_berufsbildung_einsatz}
+                SET blocknummer = (SELECT b.nummer
+                                     FROM {local_berufsbildung_block} b
+                                    WHERE b.id = {local_berufsbildung_einsatz}.blockid)
+              WHERE blocknummer IS NULL'
+        );
+
+        upgrade_plugin_savepoint(true, 2026113000, 'local', 'berufsbildung');
+    }
+
     return true;
 }

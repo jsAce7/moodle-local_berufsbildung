@@ -387,6 +387,7 @@ $string['privacy:metadata:core_calendar'] = 'Due dates are added as events to th
 $string['privacy:metadata:core_message'] = 'If a rotation-plan delivery is awaiting approval, the people allowed to approve it receive a notification.';
 $string['privacy:metadata:einsatz'] = 'For each company placement from the rotation plan, which person was in which training block and when is stored.';
 $string['privacy:metadata:einsatz:bis'] = 'End of the placement.';
+$string['privacy:metadata:einsatz:blocknummer'] = 'The number of the training block as it appears in the rotation plan.';
 $string['privacy:metadata:einsatz:userid'] = 'The trainee of this placement.';
 $string['privacy:metadata:einsatz:usermodified'] = 'The account that last wrote the placement (import).';
 $string['privacy:metadata:einsatz:von'] = 'Start of the placement.';

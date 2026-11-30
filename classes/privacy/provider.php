@@ -80,6 +80,7 @@ class provider implements
 
         $collection->add_database_table('local_berufsbildung_einsatz', [
             'userid' => 'privacy:metadata:einsatz:userid',
+            'blocknummer' => 'privacy:metadata:einsatz:blocknummer',
             'von' => 'privacy:metadata:einsatz:von',
             'bis' => 'privacy:metadata:einsatz:bis',
             'usermodified' => 'privacy:metadata:einsatz:usermodified',
@@ -295,6 +296,7 @@ class provider implements
                 [get_string('privacy:pfad_einsaetze', 'local_berufsbildung')],
                 (object) ['einsaetze' => array_map(static fn ($e): array => [
                     'blockid' => (int) $e->blockid,
+                    'blocknummer' => $e->blocknummer,
                     'kw_von' => $e->kw_von,
                     'kw_bis' => $e->kw_bis,
                     'von' => transform::datetime((int) $e->von),

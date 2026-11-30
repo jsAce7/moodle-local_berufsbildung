@@ -929,6 +929,110 @@ final class import_service_test extends advanced_testcase {
     }
 
     /**
+     * Der Import merkt sich die Nummer aus der Plan-Zelle. Tauschen zwei
+     * Bloecke in Moodle ihre Nummern, zeigt der Einsatz sofort auf den Block,
+     * der die gelieferte Nummer jetzt traegt - ohne neue Lieferung. Die
+     * naechste identische Lieferung aendert daran nichts mehr.
+     */
+    public function test_getauschte_blocknummern_wirken_ohne_neue_lieferung(): void {
+        $this->resetAfterTest();
+
+        $admin = $this->getDataGenerator()->create_user();
+        $lernende = $this->getDataGenerator()->create_user(['email' => 'anna.muster@firma.ch']);
+        $this->lege_aktive_zuordnung_an($lernende);
+        $montage = new block(0, (object) ['nummer' => '4', 'name' => 'Montage', 'ist_betrieb' => true, 'aktiv' => true]);
+        $montage->create();
+        $lager = new block(0, (object) ['nummer' => '5', 'name' => 'Lager', 'ist_betrieb' => true, 'aktiv' => true]);
+        $lager->create();
+        $csv = "email;block;kw_von;kw_bis\nanna.muster@firma.ch;4;2027-W15;2027-W16\n";
+        $service = new import_service();
+
+        $service->verarbeiten($csv, 'upload', (int) $admin->id);
+        $einsaetze = einsatz::get_records(['userid' => (int) $lernende->id]);
+        $this->assertSame((int) $montage->get('id'), (int) reset($einsaetze)->get('blockid'));
+        $this->assertSame('4', reset($einsaetze)->get('blocknummer'));
+
+        // Ueber eine Zwischennummer, die Nummer ist eindeutig.
+        $montage->set('nummer', 'tausch');
+        $montage->update();
+        $lager->set('nummer', '4');
+        $lager->update();
+        $montage->set('nummer', '5');
+        $montage->update();
+
+        $einsaetze = einsatz::get_records(['userid' => (int) $lernende->id]);
+        $this->assertSame((int) $lager->get('id'), (int) reset($einsaetze)->get('blockid'));
+
+        $zweites = $service->verarbeiten($csv, 'upload', (int) $admin->id);
+
+        $this->assertSame([], $zweites['aenderungen']);
+        $einsaetze = einsatz::get_records(['userid' => (int) $lernende->id]);
+        $this->assertCount(1, $einsaetze);
+        $this->assertSame((int) $lager->get('id'), (int) reset($einsaetze)->get('blockid'));
+    }
+
+    /**
+     * Traegt kein Block mehr die gelieferte Nummer, bleibt der Einsatz bei
+     * seinem Block. Dieselbe Datei gilt dann nicht als unveraendert: der
+     * Import legt den Block zur gelieferten Nummer wieder an, wie bei jeder
+     * Lieferung mit einer unbekannten Nummer.
+     */
+    public function test_dieselbe_datei_nach_geaenderter_blocknummer_wird_neu_aufgeloest(): void {
+        $this->resetAfterTest();
+
+        $admin = $this->getDataGenerator()->create_user();
+        $lernende = $this->getDataGenerator()->create_user(['email' => 'anna.muster@firma.ch']);
+        $this->lege_aktive_zuordnung_an($lernende);
+        $montage = new block(0, (object) ['nummer' => '4', 'name' => 'Montage', 'ist_betrieb' => true, 'aktiv' => true]);
+        $montage->create();
+        $csv = "email;block;kw_von;kw_bis\nanna.muster@firma.ch;4;2027-W15;2027-W16\n";
+        $service = new import_service();
+        $service->verarbeiten($csv, 'upload', (int) $admin->id);
+
+        $montage->set('nummer', '4a');
+        $montage->update();
+        $einsaetze = einsatz::get_records(['userid' => (int) $lernende->id]);
+        $this->assertSame((int) $montage->get('id'), (int) reset($einsaetze)->get('blockid'));
+
+        $zweites = $service->verarbeiten($csv, 'upload', (int) $admin->id);
+
+        $this->assertFalse($zweites['unveraendert']);
+        $neu = block::get_record(['nummer' => '4']);
+        $this->assertNotFalse($neu);
+        $einsaetze = einsatz::get_records(['userid' => (int) $lernende->id]);
+        $this->assertSame((int) $neu->get('id'), (int) reset($einsaetze)->get('blockid'));
+
+        // Die naechste identische Lieferung ist wieder unveraendert, obwohl
+        // der Lauf davor einen Block angelegt hat.
+        $this->assertTrue($service->verarbeiten($csv, 'upload', (int) $admin->id)['unveraendert']);
+    }
+
+    /**
+     * Randfall: ein neuer Name, ein Kurs oder das Deaktivieren eines Blocks
+     * aendern nicht, welcher Block zu einer Nummer gehoert. Dieselbe
+     * Lieferung bleibt unveraendert.
+     */
+    public function test_dieselbe_datei_nach_umbenanntem_block_bleibt_unveraendert(): void {
+        $this->resetAfterTest();
+
+        $admin = $this->getDataGenerator()->create_user();
+        $lernende = $this->getDataGenerator()->create_user(['email' => 'anna.muster@firma.ch']);
+        $this->lege_aktive_zuordnung_an($lernende);
+        $block = new block(0, (object) ['nummer' => '4', 'name' => 'Montage', 'ist_betrieb' => true, 'aktiv' => true]);
+        $block->create();
+        $csv = "email;block;kw_von;kw_bis\nanna.muster@firma.ch;4;2027-W15;2027-W16\n";
+        $service = new import_service();
+        $service->verarbeiten($csv, 'upload', (int) $admin->id);
+
+        $block->set('name', 'Endmontage');
+        $block->set('aktiv', false);
+        $block->update();
+
+        $this->assertTrue($service->verarbeiten($csv, 'upload', (int) $admin->id)['unveraendert']);
+        $this->assertCount(1, plan_import::get_records([]));
+    }
+
+    /**
      * Mehrere Einsaetze derselben Person werden zusammen aufgeloest - die
      * Mailadresse einmal je Lieferung, nicht je Zeile.
      */

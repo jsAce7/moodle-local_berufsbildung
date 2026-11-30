@@ -53,6 +53,14 @@ class einsatz extends persistent {
             'blockid' => [
                 'type' => PARAM_INT,
             ],
+            // Wie in der Versetzungsplan-Zelle. Bekommt ein Block diese
+            // Nummer, wandert der Einsatz zu ihm (block_nummer_service).
+            // Null, wenn unbekannt - der Einsatz bleibt dann beim Block.
+            'blocknummer' => [
+                'type' => PARAM_TEXT,
+                'null' => NULL_ALLOWED,
+                'default' => null,
+            ],
             'von' => [
                 'type' => PARAM_INT,
             ],

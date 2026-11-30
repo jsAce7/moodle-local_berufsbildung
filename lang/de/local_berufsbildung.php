@@ -387,6 +387,7 @@ $string['privacy:metadata:core_calendar'] = 'Die Fälligkeiten stehen als Termin
 $string['privacy:metadata:core_message'] = 'Wartet eine Versetzungsplan-Lieferung auf Freigabe, erhalten die freigabeberechtigten Personen eine Mitteilung.';
 $string['privacy:metadata:einsatz'] = 'Für jeden betrieblichen Einsatz aus dem Versetzungsplan wird gespeichert, welche Person wann in welchem Ausbildungsblock war.';
 $string['privacy:metadata:einsatz:bis'] = 'Ende des Einsatzes.';
+$string['privacy:metadata:einsatz:blocknummer'] = 'Die Nummer des Ausbildungsblocks, wie sie im Versetzungsplan steht.';
 $string['privacy:metadata:einsatz:userid'] = 'Die lernende Person dieses Einsatzes.';
 $string['privacy:metadata:einsatz:usermodified'] = 'Das Konto, das den Einsatz zuletzt geschrieben hat (Import).';
 $string['privacy:metadata:einsatz:von'] = 'Beginn des Einsatzes.';

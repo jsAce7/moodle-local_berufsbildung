@@ -113,6 +113,7 @@
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="FK auf user.id, lernende Person"/>
         <FIELD NAME="blockid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="FK auf local_berufsbildung_block.id"/>
+        <FIELD NAME="blocknummer" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Blocknummer wie in der Versetzungsplan-Zelle; bekommt ein Block diese Nummer, wandert der Einsatz zu ihm. NULL = unbekannt"/>
         <FIELD NAME="von" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Montag der ersten Kalenderwoche"/>
         <FIELD NAME="bis" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Sonntag der letzten Kalenderwoche, 23:59:59"/>
         <FIELD NAME="kw_von" TYPE="char" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="z.B. '2027-W15', fuer Rueckverfolgung"/>
@@ -127,6 +128,7 @@
       </KEYS>
       <INDEXES>
         <INDEX NAME="userid_von" UNIQUE="false" FIELDS="userid, von"/>
+        <INDEX NAME="blocknummer" UNIQUE="false" FIELDS="blocknummer"/>
       </INDEXES>
     </TABLE>
     <TABLE NAME="local_berufsbildung_plan_import" COMMENT="Protokoll je Importlauf des Versetzungsplans">

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace local_berufsbildung\persistent;
 
 use core\persistent;
+use local_berufsbildung\service\block_nummer_service;
 
 /**
  * Ausbildungsblock aus dem Versetzungsplan. Die Zeitachse (Einsaetze)
@@ -80,5 +81,25 @@ class block extends persistent {
                 'default' => null,
             ],
         ];
+    }
+
+    /**
+     * Einsaetze mit der Nummer dieses Blocks gehoeren jetzt zu ihm - etwa
+     * nach einem Tausch der Nummern (block_nummer_service).
+     */
+    protected function after_create() {
+        (new block_nummer_service())->ordne_einsaetze_zu($this);
+    }
+
+    /**
+     * Wie after_create(): eine geaenderte Nummer wirkt sofort auf die
+     * Versetzungsplaene, nicht erst mit der naechsten Lieferung.
+     *
+     * @param bool $result
+     */
+    protected function after_update($result) {
+        if ($result) {
+            (new block_nummer_service())->ordne_einsaetze_zu($this);
+        }
     }
 }

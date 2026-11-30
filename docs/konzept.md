@@ -219,6 +219,7 @@ local_berufsbildung_einsatz
   id
   userid             int(10)
   blockid            int(10)
+  blocknummer        varchar(20)    -- wie in der Plan-Zelle; NULL = unbekannt
   von                int(10)        -- Montag der ersten KW
   bis                int(10)        -- Sonntag der letzten KW
   kw_von             varchar(8)     -- '2027-W15', für Rückverfolgung
@@ -226,9 +227,12 @@ local_berufsbildung_einsatz
   importid           int(10)        -- aus welchem Importlauf
 
   INDEX (userid, von)
+  INDEX (blocknummer)
 ```
 
 Aufeinanderfolgende Kalenderwochen mit derselben Blocknummer werden beim Import zu **einem** Einsatz zusammengefasst. Aus zwölf Zellen mit „4" wird ein Einsatz über zwölf Wochen — sonst hätte man pro Lehrling und Jahr zweiundfünfzig Datensätze und keine brauchbare Zeitachse.
+
+Der Einsatz hält neben der Block-ID die Nummer aus der Plan-Zelle fest. Werden in Moodle Blocknummern getauscht oder korrigiert, gehört jeder Einsatz sofort zum Block, der seine Nummer jetzt trägt, auch rückwirkend (`service\block_nummer_service`, aufgerufen von `block` nach jedem Speichern). Der Plan meinte mit der Nummer immer diesen Block. Trägt gerade kein Block die Nummer, bleibt der Einsatz bei seinem bisherigen Block.
 
 ```
 local_berufsbildung_plan_import
@@ -306,7 +310,7 @@ Nicht zuordenbare Mailadressen von Personen, die eine Zuordnung haben sollten, l
 
 **Schutz vor unvollständigen Lieferungen**: Enthält ein Lauf deutlich weniger *verarbeitete* Personen als der letzte erfolgreiche (Schwelle `versetzungsplan_schwelle_prozent`, Standard 20 %), wird er nicht verarbeitet. Gezählt wird der verarbeitete Bestand, nicht die Zeilenzahl — sonst schlüge die Schwelle beim Ausweiten des Teilnehmerkreises in die falsche Richtung an. Das fängt den Fall ab, dass das Skript wegen eines Fehlers eine halbe Datei erzeugt und Moodle daraufhin sämtliche Einsätze löscht. Ein solcher Lauf wird nicht verworfen, sondern zurückgehalten und der Administration gemeldet. Sie prüft unter *Versetzungsplan-Freigabe*, wer fehlt, und gibt ihn frei oder verwirft ihn (`local/berufsbildung:approveplan`). Eine neuere Lieferung ersetzt die wartende, damit eine späte Freigabe nie einen neueren Plan überschreibt. Weiss das Skript, dass der Rückgang beabsichtigt ist, bestätigt es ihn über einen Parameter.
 
-**Idempotenz**: Über den Hash der Daten. Bei wöchentlicher Lieferung eines Plans, der sich einige Male im Jahr ändert, ist die unveränderte Lieferung der Normalfall — sie wird erkannt und ohne Schreibvorgang beendet.
+**Idempotenz**: Über den Hash der Daten, zusammen mit allem, wovon das Auflösen der Zeilen abhängt: laufende Zuordnungen, Konten und welcher Block welche Nummer trägt. Bei wöchentlicher Lieferung eines Plans, der sich einige Male im Jahr ändert, ist die unveränderte Lieferung der Normalfall — sie wird erkannt und ohne Schreibvorgang beendet.
 
 **Ein fehlgeschlagener Import lässt den bestehenden Datenbestand unangetastet.** Nie Einsätze löschen, weil eine Lieferung fehlerhaft war.
 

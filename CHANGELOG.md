@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.13.0] — 2026-11-30
+
+### Geändert
+
+- **Eine geänderte Blocknummer wirkt sofort auf die Versetzungspläne.** Bisher hielt ein Einsatz nur den Block fest, den der Import zur gelieferten Nummer gefunden hatte. Wurden in Moodle Nummern getauscht, zeigten die Einsätze weiter auf den Block, der die Nummer früher trug. Neu merkt sich jeder Einsatz die Nummer aus der Plan-Zelle (neues Feld `blocknummer` in `local_berufsbildung_einsatz`). Bekommt ein Block eine Nummer, gehören alle Einsätze mit dieser Nummer sofort zu ihm, auch vergangene (`service\block_nummer_service`). Einsätze, deren Nummer gerade kein Block trägt, bleiben bei ihrem Block. Das Upgrade übernimmt für die bestehenden Einsätze die heutige Nummer ihres Blocks.
+
+### Behoben
+
+- **Dieselbe Lieferung wird nach einer geänderten Blocknummer neu verarbeitet.** Der Hash, an dem der Import eine unveränderte Lieferung erkennt, berücksichtigte die Blocknummern nicht, deshalb wurde die wöchentliche Lieferung nach einer Änderung übersprungen. Neu zählt auch, welcher Block welche Nummer trägt. Name, Kurs und Aktiv-Status zählen nicht. Weil sich der Hash damit ändert, wird die erste Lieferung nach dem Upgrade einmal vollständig verarbeitet.
+
 ## [1.12.0] — 2026-11-27
 
 ### Neu
