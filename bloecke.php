@@ -84,7 +84,7 @@ if (!empty($befunde)) {
         $punkte .= html_writer::tag('li', html_writer::tag('strong', s((string) $beruf)) . ': ' . implode(' ', $texte));
     }
     echo $OUTPUT->notification(
-        html_writer::tag('p', get_string('einrichtung:titel', 'local_berufsbildung'), ['class' => 'mb-1 local-berufsbildung-fett'])
+        html_writer::tag('p', get_string('einrichtung:titel', 'local_berufsbildung'), ['class' => 'mb-1 fw-bold'])
             . html_writer::tag('ul', $punkte, ['class' => 'mb-1'])
             . html_writer::link(
                 new moodle_url('/local/berufsbildung/beruf_rahmen.php'),
@@ -145,13 +145,13 @@ if (empty($bloecke)) {
                 $kopf .= html_writer::link(
                     new moodle_url('/local/berufsbildung/lk_abdeckung.php', ['beruf' => $beruf]),
                     get_string('lkabdeckung:link', 'local_berufsbildung'),
-                    ['class' => 'btn btn-sm btn-secondary local-berufsbildung-abstand-links']
+                    ['class' => 'btn btn-sm btn-secondary ms-1']
                 );
                 $kopf .= html_writer::span(
                     $abdeckung['offen'] > 0
                         ? get_string('lkabdeckung:offen_badge', 'local_berufsbildung', $abdeckung['offen'])
                         : get_string('lkabdeckung:alle_badge', 'local_berufsbildung'),
-                    'badge local-berufsbildung-abstand-links '
+                    'badge ms-1 '
                         . ($abdeckung['offen'] > 0 ? 'bg-warning text-dark' : 'bg-success text-white')
                 );
             }

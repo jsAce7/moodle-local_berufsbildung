@@ -20,8 +20,7 @@
     Die Hilfeseite: links das Inhaltsverzeichnis, das beim Lesen stehen
     bleibt, rechts je Zielgruppe die Abschnitte als Karten. Bei nur einer
     Zielgruppe ist deren Ueberschrift ueber den Karten nur fuer Screenreader
-    da - sichtbar wiederholte sie bloss den Seitentitel. sr-only fuer
-    Bootstrap 4 (Moodle 4.5), visually-hidden fuer Bootstrap 5.
+    da - sichtbar wiederholte sie bloss den Seitentitel.
 
     Context variables required for this template:
     * gruppen - array of {anker, titel, abschnitte: [{anker, titel, inhalt}]}
@@ -68,7 +67,7 @@
         <p class="lead">{{#str}} hilfe:einleitung, local_berufsbildung {{/str}}</p>
         {{#gruppen}}
             <section id="{{anker}}" class="mb-4" aria-labelledby="{{anker}}-titel">
-                <h2 id="{{anker}}-titel" class="h3 mb-3{{^mehrere}} visually-hidden sr-only{{/mehrere}}">{{titel}}</h2>
+                <h2 id="{{anker}}-titel" class="h3 mb-3{{^mehrere}} visually-hidden{{/mehrere}}">{{titel}}</h2>
                 {{#abschnitte}}
                     <article id="{{anker}}" class="card mb-3" aria-labelledby="{{anker}}-titel">
                         <div class="card-body local-berufsbildung-hilfe-text">

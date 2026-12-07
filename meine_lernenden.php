@@ -272,8 +272,7 @@ if (empty($eintraege)) {
     if (!isset($berufoptions[$berufsfilter])) {
         $berufsfilter = '';
     }
-    // Ohne eigene Klasse: html_writer::select() setzt je nach Moodle-Version
-    // custom-select (Bootstrap 4) oder form-select (Bootstrap 5) selbst.
+    // Ohne eigene Klasse: html_writer::select() setzt form-select selbst.
     echo html_writer::select($berufoptions, 'beruf', $berufsfilter, false);
     echo html_writer::select(
         [

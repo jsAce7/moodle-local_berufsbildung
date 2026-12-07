@@ -40,7 +40,7 @@ Dieses Plugin hat keine eigene Fachfunktion. Alles Fachliche — Lerndokumentati
 
 **Voraussetzungen**
 
-- Moodle 4.5 LTS bis 5.3 LTS (PHP 8.1 bis 8.4). `version.php` verlangt mindestens Moodle 4.5 (`2024100700`); die CI prüft Moodle 4.5 mit PHP 8.1 und Moodle 5.3 mit PHP 8.4.
+- Moodle 5.3 LTS (PHP 8.3 oder 8.4). `version.php` verlangt Moodle 5.3 (`2026100500`); die CI prüft Moodle 5.3 mit PHP 8.3 und PostgreSQL sowie mit PHP 8.4 und MariaDB. Moodle 4.5 wird seit 2.0.0 nicht mehr unterstützt.
 - MariaDB (Produktivsystem). PostgreSQL wird in der CI mitgetestet.
 - Keine anderen Plugins (`$plugin->dependencies` ist leer). Für Kompetenzraster, Lückenanalyse und die Kompetenzabdeckung der Blöcke müssen die Kompetenzen von Moodle aktiviert und ein Kompetenzrahmen vorhanden sein. Für den automatischen Versetzungsplan-Import braucht es Webservices mit REST.
 
@@ -251,14 +251,12 @@ Aus der Entwicklungsumgebung `~/moodle-dev/`:
 ./scripts/lint.sh local/berufsbildung    # phpcs (moodle-cs)
 ```
 
-Es gibt 435 PHPUnit-Tests in 43 Dateien. Behat deckt mit 15 Szenarien Zuordnungen, die Kompetenzauswahl und das Kopieren von Blöcken, die LK-Übersicht, das Kompetenzraster auf „Meine Lehre“ und „Meine Lernenden“ ab, nicht jede Seite. Die CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), `moodle-plugin-ci`) läuft bei jedem Push und Pull Request auf GitHub Actions, mit Moodle 4.5 / PHP 8.1 / PostgreSQL und Moodle 5.3 / PHP 8.4 / MariaDB; Moodle 5.0 bis 5.2 laufen nicht eigens mit.
+Es gibt 435 PHPUnit-Tests in 43 Dateien. Behat deckt mit 15 Szenarien Zuordnungen, die Kompetenzauswahl und das Kopieren von Blöcken, die LK-Übersicht, das Kompetenzraster auf „Meine Lehre“ und „Meine Lernenden“ ab, nicht jede Seite. Die CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), `moodle-plugin-ci`) läuft bei jedem Push und Pull Request auf GitHub Actions, mit Moodle 5.3, einmal mit PHP 8.3 / PostgreSQL und einmal mit PHP 8.4 / MariaDB.
 
-**JavaScript** liegt als AMD-Modul in `amd/src`, das gebaute `amd/build` gehört mit ins Repository. Nach einer Änderung neu bauen. Weil das Plugin ausserhalb des Moodle-Baums liegt und dort nur im Container eingehängt ist, wird es für Grunt vorübergehend eingebunden (Node und `node_modules` im Moodle-Verzeichnis vorausgesetzt):
+**JavaScript** liegt als AMD-Modul in `amd/src`, das gebaute `amd/build` gehört mit ins Repository. Nach einer Änderung im Webserver-Container neu bauen, dort ist das Plugin unter `public/local/berufsbildung` eingehängt (Node unter `/tmp/node22` und `node_modules` im Moodle-Verzeichnis vorausgesetzt):
 
 ```bash
-sudo mount --bind ~/moodle-dev/plugins/berufsbildung ~/moodle-dev/moodle/local/berufsbildung
-(cd ~/moodle-dev/moodle && npx grunt amd --root=local/berufsbildung)
-sudo umount ~/moodle-dev/moodle/local/berufsbildung
+./scripts/cli.sh bash -c 'cd public/local/berufsbildung && PATH=/tmp/node22/bin:$PATH npx grunt amd'
 ```
 
 Die CI prüft mit `moodle-plugin-ci grunt`, dass `amd/build` zu `amd/src` passt.
@@ -266,7 +264,7 @@ Die CI prüft mit `moodle-plugin-ci grunt`, dass `amd/build` zu `amd/src` passt.
 `cli/testdaten.php` legt für einen manuellen Testlauf die Profilfelder `beruf` und `jahrgang`, drei Testnutzer mit festem Passwort und eine Zuordnung an — nur für Entwicklungs- und Testsysteme. Es bricht ab, wenn die Debug-Meldungen nicht auf DEVELOPER stehen, und ist nicht Teil der Release-ZIP:
 
 ```bash
-./scripts/cli.sh php local/berufsbildung/cli/testdaten.php
+./scripts/cli.sh php public/local/berufsbildung/cli/testdaten.php
 ```
 
 Projektkonventionen und Architekturregeln liegen in [CLAUDE.md](CLAUDE.md), das Konzept mit den Begründungen in [docs/konzept.md](https://github.com/jsAce7/moodle-local_berufsbildung/blob/main/docs/konzept.md), die Änderungsgeschichte in [CHANGELOG.md](CHANGELOG.md).

@@ -48,7 +48,7 @@
     {{#zellen}}
         {{^istleer}}
             {{^istwahlpflicht}}
-                <span class="badge local-berufsbildung-raster-marke {{markenklasse}}" title="{{titel}}">{{#istvollstaendig}}<i class="icon fa fa-check fa-fw m-0" aria-hidden="true"></i>{{/istvollstaendig}}{{marke}}<span class="local-berufsbildung-nurtext"> {{statustext}}</span></span>
+                <span class="badge local-berufsbildung-raster-marke {{markenklasse}}" title="{{titel}}">{{#istvollstaendig}}<i class="icon fa fa-check fa-fw m-0" aria-hidden="true"></i>{{/istvollstaendig}}{{marke}}<span class="visually-hidden"> {{statustext}}</span></span>
             {{/istwahlpflicht}}
         {{/istleer}}
     {{/zellen}}
@@ -56,7 +56,7 @@
         <span class="local-berufsbildung-raster-markenart small text-muted">{{#str}} raster:wahlpflicht, local_berufsbildung {{/str}}</span>
         {{#zellen}}
             {{#istwahlpflicht}}
-                <span class="badge local-berufsbildung-raster-marke {{markenklasse}}" title="{{titel}}">{{#istvollstaendig}}<i class="icon fa fa-check fa-fw m-0" aria-hidden="true"></i>{{/istvollstaendig}}{{marke}}<span class="local-berufsbildung-nurtext"> {{statustext}}</span></span>
+                <span class="badge local-berufsbildung-raster-marke {{markenklasse}}" title="{{titel}}">{{#istvollstaendig}}<i class="icon fa fa-check fa-fw m-0" aria-hidden="true"></i>{{/istvollstaendig}}{{marke}}<span class="visually-hidden"> {{statustext}}</span></span>
             {{/istwahlpflicht}}
         {{/zellen}}
     {{/hatwahlpflicht}}

@@ -198,7 +198,7 @@ if ($bestaetigt) {
             . html_writer::link(
                 $uploadurl,
                 get_string('import:abbrechen', 'local_berufsbildung'),
-                ['class' => 'local-berufsbildung-abstand-links-2']
+                ['class' => 'ms-2']
             ),
             'mt-3'
         );

@@ -981,7 +981,7 @@ class import_service {
      * ueber Mailadressen aufgeloest: wird eine Adresse im Konto korrigiert
      * oder ein Konto neu angelegt, muss dieselbe Datei neu verarbeitet
      * werden, sonst fehlten die Einsaetze der Person bis zur naechsten
-     * geaenderten Lieferung. user_update_user() setzt timemodified.
+     * geaenderten Lieferung. \core\user::update_user() setzt timemodified.
      */
     private function konten_fingerabdruck(): string {
         global $DB;

@@ -65,7 +65,7 @@
 }}
 <div class="local-berufsbildung-stationen-tabelle-rahmen border rounded">
     <table class="table mb-0 local-berufsbildung-stationen-tabelle">
-        <caption class="sr-only visually-hidden">{{titel}}</caption>
+        <caption class="visually-hidden">{{titel}}</caption>
         <thead class="bg-light">
             <tr>
                 <th scope="col" class="local-berufsbildung-stationen-tabelle-name bg-light">{{#str}} stationen:tabelle_lernende, local_berufsbildung {{/str}}</th>
@@ -78,8 +78,8 @@
         <tbody>
             {{#zeilen}}
                 <tr>
-                    <th scope="row" class="local-berufsbildung-stationen-tabelle-name bg-white font-weight-normal fw-normal">
-                        <span class="d-block font-weight-bold fw-bold">{{name}}</span>
+                    <th scope="row" class="local-berufsbildung-stationen-tabelle-name bg-white fw-normal">
+                        <span class="d-block fw-bold">{{name}}</span>
                         {{#hasstand}}<span class="d-block small text-muted">{{stand}}</span>{{/hasstand}}
                     </th>
                     {{#zellen}}
@@ -91,14 +91,14 @@
                                         <span class="local-berufsbildung-station-punkt border {{punktklasse}}{{#aktuell}} local-berufsbildung-station-punkt-aktuell{{/aktuell}}" aria-hidden="true">
                                             {{#hasicon}}<i class="icon fa {{icon}} fa-fw m-0"></i>{{/hasicon}}
                                         </span>
-                                        <span class="sr-only visually-hidden">{{titel}}</span>
+                                        <span class="visually-hidden">{{titel}}</span>
                                     {{#hasurl}}</a>{{/hasurl}}
                                     {{^hasurl}}</span>{{/hasurl}}
                                 {{/station}}
                             {{/hatstation}}
                             {{^hatstation}}
                                 <span class="text-muted" aria-hidden="true">–</span>
-                                <span class="sr-only visually-hidden">{{#str}} stationen:tabelle_keine, local_berufsbildung {{/str}}</span>
+                                <span class="visually-hidden">{{#str}} stationen:tabelle_keine, local_berufsbildung {{/str}}</span>
                             {{/hatstation}}
                         </td>
                     {{/zellen}}

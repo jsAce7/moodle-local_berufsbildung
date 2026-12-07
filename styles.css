@@ -150,46 +150,6 @@
 }
 
 /*
- * Visuell ausgeblendet, im Dokument vorhanden - fuer Screenreader bleibt
- * der Text lesbar. Eigene Regel statt sr-only/visually-hidden, weil diese
- * Klasse zwischen Bootstrap 4 (Moodle 4.5) und Bootstrap 5 (Moodle 5.x)
- * den Namen wechselt.
- */
-.local-berufsbildung-nurtext {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
-/*
- * Abstaende und Fettschrift als eigene Regeln statt mr-1/ml-1/ml-2 und
- * font-weight-bold: Bootstrap 5 (Moodle 5.x) nennt sie me-1/ms-1/fw-bold,
- * Bootstrap 4 (Moodle 4.5) kennt diese Namen noch nicht, und Moodle 5.x
- * markiert die alten als veraltet.
- */
-.local-berufsbildung-abstand-rechts {
-    margin-right: 0.25rem;
-}
-
-.local-berufsbildung-abstand-links {
-    margin-left: 0.25rem;
-}
-
-.local-berufsbildung-abstand-links-2 {
-    margin-left: 0.5rem;
-}
-
-.local-berufsbildung-fett {
-    font-weight: bold;
-}
-
-/*
  * Taetigkeiten: Gruppenkopf in derselben Form wie die Semesterkoepfe des
  * Versetzungsplans, je Zeile Bezeichnung und Ergebnis oben, Datum und
  * Quelle darunter.
@@ -631,9 +591,7 @@
 }
 
 /*
- * Wahlpflicht-Gruppen unter der Ueberschrift ihres Wegs. Eigene Klasse statt
- * ms-3/ml-3: der Name der Bootstrap-Klasse wechselt zwischen Moodle 4.5
- * (Bootstrap 4) und 5.x (Bootstrap 5).
+ * Wahlpflicht-Gruppen unter der Ueberschrift ihres Wegs.
  */
 .local-berufsbildung-raster-wahlpflicht-eingerueckt {
     padding-inline-start: 1rem;
@@ -839,8 +797,8 @@
 /*
  * Kompakte Variante fuer die Roster-Karten: nur Kuerzel und Balken. Name
  * und Stand bleiben im Dokument und damit fuer Screenreader lesbar, sind
- * aber visuell ausgeblendet - dieselbe Technik wie
- * .local-berufsbildung-nurtext weiter oben.
+ * aber visuell ausgeblendet - dieselbe Technik wie Bootstraps
+ * .visually-hidden.
  */
 .local-berufsbildung-raster-kompakt .local-berufsbildung-raster-name,
 .local-berufsbildung-raster-kompakt .local-berufsbildung-raster-status {
@@ -1050,9 +1008,8 @@
 }
 
 /*
- * Abstand zwischen den Buttons einer Tabellen-Aktionsspalte. Eigene Klasse
- * statt einer Bootstrap-Utility: mr-* (BS4, Moodle 4.5) und me-* (BS5,
- * Moodle 5.x) haben unterschiedliche Namen, gap funktioniert in beiden.
+ * Abstand zwischen den Buttons einer Tabellen-Aktionsspalte, auch wenn sie
+ * umbrechen.
  */
 .local-berufsbildung-tabelle-aktionen {
     display: flex;
@@ -1409,7 +1366,7 @@
    laedt. */
 .local-berufsbildung-station .local-berufsbildung-station-verbinder {
     flex: 1 0 0.75rem;
-    /* Gegen das !important von .border-left/.border-start aus Bootstrap. */
+    /* Gegen das !important von .border-start aus Bootstrap. */
     /* stylelint-disable-next-line declaration-no-important */
     border-left-width: 2px !important;
 }

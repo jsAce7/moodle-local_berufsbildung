@@ -904,8 +904,7 @@ final class import_service_test extends advanced_testcase {
      * der Person kommen dazu.
      */
     public function test_dieselbe_datei_nach_korrigierter_mailadresse_wird_neu_aufgeloest(): void {
-        global $CFG, $DB;
-        require_once($CFG->dirroot . '/user/lib.php');
+        global $DB;
         $this->resetAfterTest();
 
         $admin = $this->getDataGenerator()->create_user();
@@ -918,9 +917,9 @@ final class import_service_test extends advanced_testcase {
         $this->assertCount(0, einsatz::get_records(['userid' => (int) $lernende->id]));
         $this->assertSame('mit_warnungen', $erstes['status']);
 
-        // Die Funktion user_update_user() setzt timemodified auf jetzt. Im Test faellt das
+        // \core\user::update_user() setzt timemodified auf jetzt. Im Test faellt das
         // in dieselbe Sekunde wie das Anlegen, deshalb danach spaeter gesetzt.
-        user_update_user((object) ['id' => $lernende->id, 'email' => 'anna.muster@firma.ch'], false, false);
+        \core\user::update_user((object) ['id' => $lernende->id, 'email' => 'anna.muster@firma.ch'], false, false);
         $DB->set_field('user', 'timemodified', time() + 5, ['id' => $lernende->id]);
         $zweites = $service->verarbeiten($csv, 'upload', (int) $admin->id);
 

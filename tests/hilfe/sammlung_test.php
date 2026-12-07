@@ -286,9 +286,6 @@ final class sammlung_test extends \advanced_testcase {
     /**
      * Fuehrt den Hook fuer das Benutzermenue aus und gibt die URLs der Links zurueck.
      *
-     * Ab Moodle 5.3 liefert der Hook Menueobjekte ueber get_menu_items(),
-     * davor stdClass-Eintraege ueber get_navitems().
-     *
      * @return string[]
      */
     private function benutzermenue(): array {
@@ -296,13 +293,6 @@ final class sammlung_test extends \advanced_testcase {
 
         $hook = new extend_user_menu();
         hook_callbacks::extend_user_menu($hook);
-
-        if (!method_exists($hook, 'get_menu_items')) {
-            return array_map(function (\stdClass $eintrag): string {
-                $this->assertSame('link', $eintrag->itemtype);
-                return $eintrag->url->out(false);
-            }, $hook->get_navitems());
-        }
 
         // In PHPUnit ist $OUTPUT nur der bootstrap_renderer, export_for_template()
         // verlangt aber einen echten Renderer.

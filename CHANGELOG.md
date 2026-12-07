@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.0] — 2026-12-08
+
+Verlangt Moodle 5.3 LTS. Moodle 4.5 wird nicht mehr unterstützt.
+
+### Geändert
+
+- **Nur noch Moodle 5.3** (`$plugin->requires = 2026100500`, `$plugin->supported = [503, 503]`), damit PHP 8.3 oder 8.4. Die CI prüft Moodle 5.3 mit PHP 8.3 und PostgreSQL sowie mit PHP 8.4 und MariaDB; der Job für Moodle 4.5 ist entfernt.
+- **Bootstrap 5 statt Bootstrap-4-Klassen.** Moodle 5.3 kennt die alten Namen nur noch über eine Kompatibilitätsschicht, die mit Moodle 6.0 wegfällt, und markiert sie auf Behat-Seiten und im Designer-Modus rot. Umgestellt sind Abstände (`ml-*`/`mr-*`/`pl-*` → `ms-*`/`me-*`/`ps-*`), Schrift (`font-weight-*` → `fw-*`, `font-italic` → `fst-italic`), `sr-only` → `visually-hidden`, `custom-select` → `form-select`, `border-left` → `border-start`, `text-*-right` → `text-*-end` und Badges (`badge-warning` → `bg-warning text-dark` usw., wie im Moodle-Core).
+- **Eigene Hilfsklassen durch Bootstrap ersetzt.** `local-berufsbildung-nurtext`, `-abstand-links`, `-abstand-links-2`, `-abstand-rechts` und `-fett` gab es nur, weil sich die Bootstrap-Namen zwischen Moodle 4.5 und 5.x unterschieden. Jetzt stehen dort `visually-hidden`, `ms-1`, `ms-2`, `me-1` und `fw-bold`, die Regeln in `styles.css` sind entfernt.
+- **Benutzermenü nur noch über `add_menu_item()`** (`hook_callbacks::extend_user_menu()`): Der Rückweg über `add_navitem()` für Moodle 4.5 bis 5.2 ist entfernt.
+- `cli/testdaten.php` und der Import-Test verwenden nur noch `\core\user::create_user()`/`update_user()`; die seit 5.3 veralteten `user_create_user()`/`user_update_user()` sind entfernt.
+
 ## [1.13.0] — 2026-11-30
 
 ### Geändert

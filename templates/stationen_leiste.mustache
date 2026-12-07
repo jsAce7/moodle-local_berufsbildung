@@ -115,24 +115,24 @@
                     <span class="local-berufsbildung-station-punkt border {{punktklasse}}{{#aktuell}} local-berufsbildung-station-punkt-aktuell{{/aktuell}}" aria-hidden="true">
                         {{#hasicon}}<i class="icon fa {{icon}} fa-fw m-0"></i>{{/hasicon}}
                     </span>
-                    <span class="local-berufsbildung-station-name{{#aktuell}} font-weight-bold fw-bold{{/aktuell}}">
+                    <span class="local-berufsbildung-station-name{{#aktuell}} fw-bold{{/aktuell}}">
                         {{#hasurl}}<a href="{{url}}">{{kurzbezeichnung}}</a>{{/hasurl}}
                         {{^hasurl}}{{kurzbezeichnung}}{{/hasurl}}
                     </span>
                     {{#zeigestatus}}<span class="d-block small {{#istueberfaellig}}text-danger{{/istueberfaellig}}{{^istueberfaellig}}text-muted{{/istueberfaellig}}">{{statustext}}</span>{{/zeigestatus}}
-                    {{^zeigestatus}}<span class="sr-only visually-hidden">{{statustext}}</span>{{/zeigestatus}}
+                    {{^zeigestatus}}<span class="visually-hidden">{{statustext}}</span>{{/zeigestatus}}
                     {{#zeigestand}}<span class="d-block small text-muted">{{stand}}</span>{{/zeigestand}}
                     {{#hasunterpunkte}}
                         <ul class="local-berufsbildung-station-unterpunkte list-unstyled mb-0" aria-label="{{unterpunktetitel}}">
                             {{#unterpunkte}}
                                 <li>
-                                    {{#hasurl}}<a href="{{url}}" class="badge {{badgeklasse}}" title="{{bezeichnung}}: {{statustext}}">{{bezeichnung}}<span class="sr-only visually-hidden">, {{statustext}}</span></a>{{/hasurl}}
-                                    {{^hasurl}}<span class="badge {{badgeklasse}}" title="{{bezeichnung}}: {{statustext}}">{{bezeichnung}}<span class="sr-only visually-hidden">, {{statustext}}</span></span>{{/hasurl}}
+                                    {{#hasurl}}<a href="{{url}}" class="badge {{badgeklasse}}" title="{{bezeichnung}}: {{statustext}}">{{bezeichnung}}<span class="visually-hidden">, {{statustext}}</span></a>{{/hasurl}}
+                                    {{^hasurl}}<span class="badge {{badgeklasse}}" title="{{bezeichnung}}: {{statustext}}">{{bezeichnung}}<span class="visually-hidden">, {{statustext}}</span></span>{{/hasurl}}
                                 </li>
                             {{/unterpunkte}}
                         </ul>
                     {{/hasunterpunkte}}
-                    {{#aktuell}}<span class="local-berufsbildung-station-verbinder border-left border-start {{randklasse}}" aria-hidden="true"></span>{{/aktuell}}
+                    {{#aktuell}}<span class="local-berufsbildung-station-verbinder border-start {{randklasse}}" aria-hidden="true"></span>{{/aktuell}}
                 </li>
             {{/eintraege}}
         </ol>

@@ -170,7 +170,7 @@ final class stationen_leiste_test extends advanced_testcase {
         $html = stationen_leiste::render(new stationen('bildungsbericht', 'Bildungsbericht', [
             new station('bildungsbericht', 'Bildungsbericht 3. Semester', station::STATUS_GEPLANT, $geplant),
         ]));
-        $this->assertStringContainsString('<span class="sr-only visually-hidden">' . $geplant . '</span>', $html);
+        $this->assertStringContainsString('<span class="visually-hidden">' . $geplant . '</span>', $html);
     }
 
     public function test_kachel_zeigt_aktuelle_station_in_eigener_spalte(): void {

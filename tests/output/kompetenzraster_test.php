@@ -80,7 +80,7 @@ final class kompetenzraster_test extends advanced_testcase {
         // Im Dokument vorhanden - aber in der Huelle, die styles.css
         // visuell ausblendet.
         $this->assertStringContainsString($statustext, $html);
-        $this->assertStringContainsString('local-berufsbildung-nurtext', $html);
+        $this->assertStringContainsString('visually-hidden', $html);
         // Und ohne Symbol in der Zelle.
         $this->assertStringNotContainsString('fa-minus', $html);
     }

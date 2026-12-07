@@ -12,8 +12,9 @@ Aufsetzende Plugins: `local_lerndokumentation`, `local_bildungsbericht` und `loc
 
 ## Zielumgebung
 
-- Moodle 4.5 LTS bis 5.3 LTS
-- PHP 8.1 (4.5) bis 8.4 (5.3)
+- Moodle 5.3 LTS (4.5 nicht mehr, seit Dezember 2026)
+- PHP 8.3 bis 8.4
+- Bootstrap 5: nur die BS5-Klassen (`ms-*`, `me-*`, `fw-bold`, `visually-hidden`, `form-select`, `badge bg-* text-*`, `data-bs-*`) und die Variablen `--bs-*`. Die BS4-Namen hält Moodle nur noch als Kompatibilitätsschicht (bis 6.0) und markiert sie auf Behat-Seiten rot.
 - Datenbank: MariaDB (Produktivsystem), PostgreSQL in CI mitgetestet
 - Sprache der Oberfläche: Deutsch (Schweiz). `lang/en` ist Pflicht, `lang/de` ist die real genutzte Fassung.
 
@@ -41,7 +42,7 @@ Aufsetzende Plugins: `local_lerndokumentation`, `local_bildungsbericht` und `loc
 - Namespace `local_berufsbildung\...`, PSR-4-konform zur Verzeichnisstruktur unter `classes/`
 - Moodle Coding Style (`phpcs` mit `moodle-cs`)
 - Modelle: `\core\persistent` mit vollständigem `define_properties()` inkl. Validierung
-- Wertobjekte (`ausbildungsstand`, `nachweis`) mit `readonly`-Properties, nicht als Persistent — sie werden nicht gespeichert, sondern berechnet. Keine `readonly class`: die gibt es erst ab PHP 8.2, Moodle 4.5 läuft ab PHP 8.1.
+- Wertobjekte (`ausbildungsstand`, `nachweis`) mit `readonly`-Properties, nicht als Persistent — sie werden nicht gespeichert, sondern berechnet. Seit Moodle 5.3 (PHP 8.3) wäre auch `readonly class` möglich; die bestehenden Klassen nutzen noch einzelne `readonly`-Properties.
 - Den Nachweis-Collector nie als Standardwert eines Parameters bauen (`= new collector()`): er bindet die `lib.php` aller Plugins ein, und ab PHP 8.3 löst ein relatives `require_once` darin gegen das Verzeichnis der deklarierenden Datei auf (so brach `local_bildungsbericht` unter Moodle 5.2). Stattdessen `?collector $collector = null` und im Rumpf `$collector ?? new collector()`.
 - Deutsche Bezeichner in Datenbankfeldern sind gewollt (`gueltig_von`, `beruf`) — Fachdomäne ist deutschsprachig. Klassen- und Methodennamen bleiben englisch.
 

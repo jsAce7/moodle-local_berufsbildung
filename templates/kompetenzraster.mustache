@@ -258,10 +258,8 @@
                                         </span>
                                         <span class="local-berufsbildung-raster-name">{{name}}</span>
                                         {{! Der Stand steht als Balken und Zahl da; der Klartext bleibt fuer
-                                            Screenreader im Dokument. Eigene Regel in styles.css statt
-                                            sr-only/visually-hidden, weil die Klasse zwischen Bootstrap 4
-                                            (Moodle 4.5) und 5 (Moodle 5.x) den Namen wechselt. }}
-                                        <span class="local-berufsbildung-raster-status local-berufsbildung-nurtext">{{statustext}}</span>
+                                            Screenreader im Dokument. }}
+                                        <span class="local-berufsbildung-raster-status visually-hidden">{{statustext}}</span>
                                         {{> local_berufsbildung/kompetenzraster_balken }}
                                         {{#vorschlag}}
                                             <span class="local-berufsbildung-raster-vorschlag small">{{vorschlag}}</span>
@@ -341,7 +339,7 @@
                                     {{/istvollstaendig}}
                                 </span>
                                 <span class="local-berufsbildung-raster-name">{{name}}</span>
-                                <span class="local-berufsbildung-raster-status local-berufsbildung-nurtext">{{statustext}}</span>
+                                <span class="local-berufsbildung-raster-status visually-hidden">{{statustext}}</span>
                                 {{> local_berufsbildung/kompetenzraster_balken }}
                                 {{#vorschlag}}
                                     <span class="local-berufsbildung-raster-vorschlag small">{{vorschlag}}</span>
