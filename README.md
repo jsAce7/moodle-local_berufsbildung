@@ -40,8 +40,8 @@ Dieses Plugin hat keine eigene Fachfunktion. Alles Fachliche — Lerndokumentati
 
 **Voraussetzungen**
 
-- Moodle 5.3 LTS (PHP 8.3 oder 8.4). `version.php` verlangt Moodle 5.3 (`2026100500`); die CI prüft Moodle 5.3 mit PHP 8.3 und PostgreSQL sowie mit PHP 8.4 und MariaDB. Moodle 4.5 wird seit 2.0.0 nicht mehr unterstützt.
-- MariaDB (Produktivsystem). PostgreSQL wird in der CI mitgetestet.
+- Moodle 5.3 LTS (PHP 8.3 oder 8.4). `version.php` verlangt Moodle 5.3 (`2026100500`); die CI prüft Moodle 5.3 mit PHP 8.4 und MariaDB. Moodle 4.5 wird seit 2.0.0 nicht mehr unterstützt.
+- MariaDB (Produktivsystem und CI).
 - Keine anderen Plugins (`$plugin->dependencies` ist leer). Für Kompetenzraster, Lückenanalyse und die Kompetenzabdeckung der Blöcke müssen die Kompetenzen von Moodle aktiviert und ein Kompetenzrahmen vorhanden sein. Für den automatischen Versetzungsplan-Import braucht es Webservices mit REST.
 
 **Schritte**
@@ -251,7 +251,7 @@ Aus der Entwicklungsumgebung `~/moodle-dev/`:
 ./scripts/lint.sh local/berufsbildung    # phpcs (moodle-cs)
 ```
 
-Es gibt 435 PHPUnit-Tests in 43 Dateien. Behat deckt mit 15 Szenarien Zuordnungen, die Kompetenzauswahl und das Kopieren von Blöcken, die LK-Übersicht, das Kompetenzraster auf „Meine Lehre“ und „Meine Lernenden“ ab, nicht jede Seite. Die CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), `moodle-plugin-ci`) läuft bei jedem Push und Pull Request auf GitHub Actions, mit Moodle 5.3, einmal mit PHP 8.3 / PostgreSQL und einmal mit PHP 8.4 / MariaDB.
+Es gibt 435 PHPUnit-Tests in 43 Dateien. Behat deckt mit 15 Szenarien Zuordnungen, die Kompetenzauswahl und das Kopieren von Blöcken, die LK-Übersicht, das Kompetenzraster auf „Meine Lehre“ und „Meine Lernenden“ ab, nicht jede Seite. Die CI ([.github/workflows/ci.yml](.github/workflows/ci.yml), `moodle-plugin-ci`) läuft bei jedem Push und Pull Request auf GitHub Actions, mit Moodle 5.3 / PHP 8.4 / MariaDB.
 
 **JavaScript** liegt als AMD-Modul in `amd/src`, das gebaute `amd/build` gehört mit ins Repository. Nach einer Änderung im Webserver-Container neu bauen, dort ist das Plugin unter `public/local/berufsbildung` eingehängt (Node unter `/tmp/node22` und `node_modules` im Moodle-Verzeichnis vorausgesetzt):
 

@@ -15,7 +15,7 @@ Aufsetzende Plugins: `local_lerndokumentation`, `local_bildungsbericht` und `loc
 - Moodle 5.3 LTS (4.5 nicht mehr, seit Dezember 2026)
 - PHP 8.3 bis 8.4
 - Bootstrap 5: nur die BS5-Klassen (`ms-*`, `me-*`, `fw-bold`, `visually-hidden`, `form-select`, `badge bg-* text-*`, `data-bs-*`) und die Variablen `--bs-*`. Die BS4-Namen hält Moodle nur noch als Kompatibilitätsschicht (bis 6.0) und markiert sie auf Behat-Seiten rot.
-- Datenbank: MariaDB (Produktivsystem), PostgreSQL in CI mitgetestet
+- Datenbank: MariaDB (Produktivsystem und CI). PostgreSQL läuft nicht mehr eigens in der CI; trotzdem nur portables SQL über die DML-API.
 - Sprache der Oberfläche: Deutsch (Schweiz). `lang/en` ist Pflicht, `lang/de` ist die real genutzte Fassung.
 
 ## Architekturregeln — nicht verhandelbar
