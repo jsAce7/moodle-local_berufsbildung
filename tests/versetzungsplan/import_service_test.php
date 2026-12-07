@@ -917,7 +917,7 @@ final class import_service_test extends advanced_testcase {
         $this->assertCount(0, einsatz::get_records(['userid' => (int) $lernende->id]));
         $this->assertSame('mit_warnungen', $erstes['status']);
 
-        // \core\user::update_user() setzt timemodified auf jetzt. Im Test faellt das
+        // Die Methode \core\user::update_user() setzt timemodified auf jetzt. Im Test faellt das
         // in dieselbe Sekunde wie das Anlegen, deshalb danach spaeter gesetzt.
         \core\user::update_user((object) ['id' => $lernende->id, 'email' => 'anna.muster@firma.ch'], false, false);
         $DB->set_field('user', 'timemodified', time() + 5, ['id' => $lernende->id]);
