@@ -1217,6 +1217,10 @@ class api {
      * Kalender ist nur eine Kopie der Faelligkeiten, der naechste Lauf
      * gleicht ihn ohnehin ab.
      *
+     * Loest danach den Hook hook\faelligkeiten_geaendert aus, auch wenn die
+     * Termine abgeschaltet sind - fuer Plugins, die Faelligkeiten
+     * zwischenspeichern.
+     *
      * @param int $lernendeid
      */
     public static function termine_nachfuehren(int $lernendeid): void {
@@ -1224,6 +1228,13 @@ class api {
             (new \local_berufsbildung\service\termin_service())->nachfuehren($lernendeid);
         } catch (\Throwable $e) {
             debugging('local_berufsbildung: Termine von ' . $lernendeid . ' nicht nachgefuehrt: ' . $e->getMessage());
+        }
+        try {
+            $hook = new \local_berufsbildung\hook\faelligkeiten_geaendert($lernendeid);
+            \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        } catch (\Throwable $e) {
+            debugging('local_berufsbildung: Hook faelligkeiten_geaendert fuer ' . $lernendeid . ' gescheitert: '
+                . $e->getMessage());
         }
     }
 

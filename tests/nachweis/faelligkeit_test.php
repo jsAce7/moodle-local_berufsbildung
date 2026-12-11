@@ -162,4 +162,12 @@ final class faelligkeit_test extends advanced_testcase {
             faelligkeit::ueberfaellig_ab($frist)
         );
     }
+
+    public function test_aktion_ist_ohne_angabe_leer(): void {
+        $this->assertNull($this->faelligkeit(time())->aktion);
+        $this->assertSame(
+            'Visieren',
+            (new faelligkeit('test', 'Test', time(), 'https://example.com', aktion: 'Visieren'))->aktion
+        );
+    }
 }

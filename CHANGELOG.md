@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0] — 2026-12-11
+
+### Neu
+
+- **`faelligkeit::$aktion`**: optionale Beschriftung der Schaltfläche für die Person, deren Aufgabe es ist (etwa „Visieren“), als letzter, benannter Parameter des Konstruktors. Ohne Angabe `null`; die Anzeige wählt dann eine allgemeine. Der Dashboard-Block (`block_berufsbildung` 0.2.0) nutzt sie.
+- **Hook `hook\faelligkeiten_geaendert`**: `api::termine_nachfuehren()` löst ihn nach dem Nachführen aus, auch wenn die Kalendertermine abgeschaltet sind. Für Plugins, die Fälligkeiten zwischenspeichern. Ein Fehler in einem Callback lässt die Handlung nicht scheitern.
+
 ## [2.1.0] — 2026-12-11
 
 ### Neu

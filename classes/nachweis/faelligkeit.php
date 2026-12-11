@@ -64,6 +64,12 @@ final class faelligkeit {
      *             e.g. one that names the calendar date. Defaults to $bezeichnung.
      */
     public readonly string $kalenderbezeichnung;
+    /**
+     * @var string|null Short label for the button of the person whose task
+     *                  this is, e.g. "Visieren". Null: the display chooses a
+     *                  generic one such as "Öffnen".
+     */
+    public readonly ?string $aktion;
 
     // Preserve the public constructor parameter name for named arguments.
     // phpcs:disable moodle.NamingConventions.ValidVariableName.VariableNameUnderscore
@@ -79,6 +85,7 @@ final class faelligkeit {
      * @param string|null $aufgabe Whose task this is (AUFGABE_*), null if unspecified
      * @param int|null $kalenderdatum Date for the calendar, null for the deadline
      * @param string|null $kalenderbezeichnung Description in the calendar of a supervising person, null for $bezeichnung
+     * @param string|null $aktion Button label for the person whose task this is, null for a generic one
      */
     public function __construct(
         string $quellekey,
@@ -89,7 +96,8 @@ final class faelligkeit {
         bool $fuer_lernende = true,
         ?string $aufgabe = null,
         ?int $kalenderdatum = null,
-        ?string $kalenderbezeichnung = null
+        ?string $kalenderbezeichnung = null,
+        ?string $aktion = null
     ) {
         if ($aufgabe !== null && !in_array($aufgabe, [self::AUFGABE_LERNENDE, self::AUFGABE_ZUSTAENDIGE], true)) {
             throw new \coding_exception('Unbekannte Aufgabe: ' . $aufgabe);
@@ -104,6 +112,7 @@ final class faelligkeit {
         $this->aufgabe = $aufgabe;
         $this->kalenderdatum = $kalenderdatum;
         $this->kalenderbezeichnung = $kalenderbezeichnung ?? $bezeichnung;
+        $this->aktion = $aktion;
     }
 
     /**

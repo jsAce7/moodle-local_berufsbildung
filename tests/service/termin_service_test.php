@@ -429,6 +429,26 @@ final class termin_service_test extends advanced_testcase {
     }
 
     /**
+     * Nach dem Nachfuehren erfahren zwischenspeichernde Plugins ueber den
+     * Hook, wessen Faelligkeiten sich geaendert haben - auch bei
+     * abgeschalteten Terminen.
+     */
+    public function test_api_termine_nachfuehren_loest_den_hook_aus(): void {
+        $erhalten = [];
+        $this->redirectHook(
+            \local_berufsbildung\hook\faelligkeiten_geaendert::class,
+            static function (\local_berufsbildung\hook\faelligkeiten_geaendert $hook) use (&$erhalten): void {
+                $erhalten[] = $hook->lernendeid;
+            }
+        );
+        set_config('kalender_termine', 0, 'local_berufsbildung');
+
+        \local_berufsbildung\api::termine_nachfuehren((int) $this->lernende->id);
+
+        $this->assertSame([(int) $this->lernende->id], $erhalten);
+    }
+
+    /**
      * Ende zu Ende ueber die Kalender-API: die Termine stehen im Kalender,
      * auch ohne jede Kurseinschreibung, mit der Schaltflaeche - aber nicht
      * in der Zeitleiste, die ihre Titel leer liesse.
