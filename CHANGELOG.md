@@ -5,6 +5,7 @@
 ### Neu
 
 - **`faelligkeit::$aktion`**: optionale Beschriftung der Schaltfläche für die Person, deren Aufgabe es ist (etwa „Visieren“), als letzter, benannter Parameter des Konstruktors. Ohne Angabe `null`; die Anzeige wählt dann eine allgemeine. Der Dashboard-Block (`block_berufsbildung` 0.2.0) nutzt sie.
+- **Teile für den Dashboard-Block aus anderen Plugins**: `dashboard\teil` und `dashboard\aufgabe`, gesammelt über die Funktion `<plugin>_berufsbildung_dashboard(int $userid)` in der `lib.php` eines Plugins (`dashboard\teil::alle()`). Eine Aufgabe darf anders als eine Fälligkeit ohne Frist sein. Der Bildungsbericht liefert damit Fachvorgesetzten «Meine Abteilung».
 - **Hook `hook\faelligkeiten_geaendert`**: `api::termine_nachfuehren()` löst ihn nach dem Nachführen aus, auch wenn die Kalendertermine abgeschaltet sind. Für Plugins, die Fälligkeiten zwischenspeichern. Ein Fehler in einem Callback lässt die Handlung nicht scheitern.
 
 ## [2.1.0] — 2026-12-11
