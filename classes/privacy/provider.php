@@ -36,6 +36,7 @@ use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use local_berufsbildung\api;
+use local_berufsbildung\service\aufloesung_service;
 use local_berufsbildung\service\fachvorgesetzte_service;
 use local_berufsbildung\service\konto_bereinigung_service;
 use local_berufsbildung\service\termin_service;
@@ -115,6 +116,13 @@ class provider implements
             'usermodified' => 'privacy:metadata:aufbewahrung:usermodified',
         ], 'privacy:metadata:aufbewahrung');
 
+        $collection->add_database_table('local_berufsbildung_aufloesung', [
+            'lernendeid' => 'privacy:metadata:aufloesung:lernendeid',
+            'letzter_tag' => 'privacy:metadata:aufloesung:letzter_tag',
+            'grund' => 'privacy:metadata:aufloesung:grund',
+            'usermodified' => 'privacy:metadata:aufloesung:usermodified',
+        ], 'privacy:metadata:aufloesung');
+
         $collection->add_database_table('local_berufsbildung_teilnahmeprofil', [
             'userid' => 'privacy:metadata:teilnahmeprofil:userid',
             'art' => 'privacy:metadata:teilnahmeprofil:art',
@@ -164,6 +172,7 @@ class provider implements
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_plan_import} p
                                  WHERE p.ausgefuehrt_von = :uid5 OR p.entschieden_von = :uid11)
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_aufbewahrung} a WHERE a.lernendeid = :uid6)
+                     OR EXISTS (SELECT 1 FROM {local_berufsbildung_aufloesung} al WHERE al.lernendeid = :uid14)
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_teilnahmeprofil} t WHERE t.userid = :uid7)
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_block} b WHERE b.usermodified = :uid8)
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_block_lk} bl WHERE bl.usermodified = :uid9)
@@ -178,7 +187,7 @@ class provider implements
             'userid' => $userid,
             'uid1' => $userid, 'uid2' => $userid, 'uid3' => $userid, 'uid4' => $userid, 'uid5' => $userid,
             'uid6' => $userid, 'uid7' => $userid, 'uid8' => $userid, 'uid9' => $userid, 'uid10' => $userid,
-            'uid11' => $userid, 'uid12' => $userid, 'uid13' => $userid,
+            'uid11' => $userid, 'uid12' => $userid, 'uid13' => $userid, 'uid14' => $userid,
             'komponente' => termin_service::KOMPONENTE,
         ] + $bearbeitetparams);
 
@@ -213,6 +222,7 @@ class provider implements
                 ['uid1' => $userid, 'uid2' => $userid]
             )
             || $DB->record_exists('local_berufsbildung_aufbewahrung', ['lernendeid' => $userid])
+            || $DB->record_exists('local_berufsbildung_aufloesung', ['lernendeid' => $userid])
             || $DB->record_exists('local_berufsbildung_teilnahmeprofil', ['userid' => $userid])
             || $DB->record_exists('event', ['component' => termin_service::KOMPONENTE, 'instance' => $userid])
             || $DB->record_exists('local_berufsbildung_einsatz_aenderung', ['userid' => $userid])
@@ -362,6 +372,18 @@ class provider implements
                     'gueltig_von' => transform::datetime((int) $a->gueltig_von),
                     'gueltig_bis' => $a->gueltig_bis !== null ? transform::datetime((int) $a->gueltig_bis) : null,
                 ], $aufbewahrungen)]
+            );
+        }
+
+        $aufloesung = $DB->get_record('local_berufsbildung_aufloesung', ['lernendeid' => $userid]);
+        if ($aufloesung) {
+            writer::with_context($context)->export_data(
+                [get_string('privacy:pfad_aufloesung', 'local_berufsbildung')],
+                (object) [
+                    'letzter_tag' => transform::date((int) $aufloesung->letzter_tag),
+                    'grund' => $aufloesung->grund,
+                    'erfasst_am' => transform::datetime((int) $aufloesung->timemodified),
+                ]
             );
         }
 
@@ -610,6 +632,7 @@ class provider implements
             return;
         }
         (new zuordnung_retention_service())->loesche_fuer_lernende($userid);
+        (new aufloesung_service())->loesche_fuer($userid);
         (new zuordnung_service())->beende_fuer_geloeschtes_konto($userid);
     }
 

@@ -136,6 +136,9 @@ final class sammlung {
         if (has_capability('local/berufsbildung:managezuordnung', $system)) {
             $abschnitte[] = self::abschnitt(abschnitt::LEITUNG, 'globale_gruppen');
         }
+        if (has_capability('local/berufsbildung:manageaufloesung', $system)) {
+            $abschnitte[] = self::abschnitt(abschnitt::LEITUNG, 'aufloesung');
+        }
         if (has_capability('local/berufsbildung:manageaufbewahrung', $system)) {
             $abschnitte[] = self::abschnitt(abschnitt::LEITUNG, 'aufbewahrung');
         }

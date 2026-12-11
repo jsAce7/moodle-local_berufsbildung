@@ -52,4 +52,12 @@ $definitions = [
         'simplekeys' => true,
         'simpledata' => true,
     ],
+    // Letzter Tag des Lehrverhaeltnisses je Person (0 = keine Aufloesung),
+    // je Anfrage - api::get_ausbildungsstand() und verwandte Methoden fragen
+    // ihn bei jedem Aufruf, siehe service\aufloesung_service.
+    'aufloesung' => [
+        'mode' => cache_store::MODE_REQUEST,
+        'simplekeys' => true,
+        'simpledata' => true,
+    ],
 ];

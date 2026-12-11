@@ -37,6 +37,8 @@
     * hatstand - bool
     * ausbildungsstand - string, nur wenn hatstand
     * stepper - string, bereits gerendertes HTML, nur wenn hatstand
+    * hasaufloesung - bool, Lehrvertrag aufgeloest
+    * aufloesungtext - string, nur wenn hasaufloesung, z.B. "Lehrvertrag aufgelöst, letzter Tag 20.10.2026"
     * hasstationenspalte - bool, ob die Spalte fuer Stationen (etwa den Bildungsbericht) steht
     * stationen - array of {bezeichnung, statustext, hasstand, stand, hasicon, icon, punktklasse,
       istueberfaellig}, die aktuelle Station je Quelle (output\stationen_leiste::station_daten())
@@ -66,6 +68,8 @@
         "hatstand": true,
         "ausbildungsstand": "PM_EFZ, 3. Lehrjahr (Semester 5)",
         "stepper": "<span class=\"local-berufsbildung-stepper\"></span>",
+        "hasaufloesung": false,
+        "aufloesungtext": "",
         "hasstationenspalte": true,
         "stationen": [
             {
@@ -116,6 +120,9 @@
             {{#hatstand}}
                 <span class="d-block text-muted small">{{ausbildungsstand}}</span>
             {{/hatstand}}
+            {{#hasaufloesung}}
+                <span class="badge bg-secondary text-white">{{aufloesungtext}}</span>
+            {{/hasaufloesung}}
         </span>
         {{! Die Semesterleiste steht zwischen Name und Kennzahlen, nicht unter
             dem Namen: in einer Zeile ueber die volle Breite ist sie dort der

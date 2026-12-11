@@ -666,5 +666,27 @@ function xmldb_local_berufsbildung_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026113000, 'local', 'berufsbildung');
     }
 
+    if ($oldversion < 2026121100) {
+        // Vorzeitige Aufloesung des Lehrvertrags: die Lehre endet mit dem
+        // letzten Tag des Lehrverhaeltnisses (api::get_ausbildungsende()).
+        $table = new xmldb_table('local_berufsbildung_aufloesung');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('usermodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('lernendeid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('letzter_tag', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('grund', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('quelle', XMLDB_TYPE_CHAR, '100', null, XMLDB_NOTNULL, null, null);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('usermodified', XMLDB_KEY_FOREIGN, ['usermodified'], 'user', ['id']);
+        $table->add_key('lernendeid', XMLDB_KEY_FOREIGN_UNIQUE, ['lernendeid'], 'user', ['id']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        upgrade_plugin_savepoint(true, 2026121100, 'local', 'berufsbildung');
+    }
+
     return true;
 }

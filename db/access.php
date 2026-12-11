@@ -74,4 +74,15 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
+
+    // Vorzeitige Aufloesung des Lehrvertrags erfassen und aufheben. Wirkt
+    // auf alle aufsetzenden Plugins (Lehrende, Faelligkeiten, Aufbewahrung).
+    'local/berufsbildung:manageaufloesung' => [
+        'riskbitmask' => RISK_PERSONAL | RISK_DATALOSS,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
 ];

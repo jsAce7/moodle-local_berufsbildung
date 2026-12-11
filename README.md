@@ -25,6 +25,7 @@ Dieses Plugin hat keine eigene Fachfunktion. Alles Fachliche — Lerndokumentati
 
 - **Zuordnung**: Berufsbildner/innen werden Lernenden zugeordnet, einzeln, in Bulk oder per globaler Gruppe (Kohorte, einmalig oder laufend synchronisiert). Regulär werden sie mit einem Enddatum beendet; eine bestätigte Löschaktion ist für eindeutig falsch erfasste Zuordnungen verfügbar. Die Übersicht ist ein Report-Builder-Bericht mit Filtern und Export; für den Jahreswechsel gibt es einen CSV-Import.
 - **Teilnahmeart**: Je Person entweder reguläre Lehre oder extern nur in überbetrieblichen Kursen (üK). Externe erscheinen weiterhin bei ihren Berufsbildner/innen und mit ihren üK-Nachweisen, sehen aber keinen Einstieg „Meine Lehre" (`api::ist_uek_extern()`). Gepflegt wird die Teilnahmeart in der Zuordnungsübersicht.
+- **Aufgelöste Lehrverträge**: Wird ein Lehrvertrag vorzeitig aufgelöst, erfasst die Verwaltung den letzten Tag des Lehrverhältnisses (*Lernende und Zuordnungen ▸ Aufgelöste Lehrverträge*). Ab dem Tag danach gilt die Lehre als beendet wie nach einem regulären Abschluss: Ausbildungsende, Ausbildungsstand, Phase und Semestergrenzen enden dort, in den aufsetzenden Plugins fallen Fälligkeiten und Erinnerungen weg, und die Aufbewahrungsfrist beginnt. Zuordnungen bleiben bestehen. Der Bildungsbericht erfasst eine in der Probezeit entschiedene Auflösung über `api::lehrvertrag_aufloesen()`, die Verwaltung erhält dann eine Mitteilung. Eine irrtümliche Auflösung lässt sich aufheben.
 - **Aufbewahrung**: eine konfigurierbare Frist (Standard 12 Monate) nach dem berechneten Lehrabschluss löscht Zuordnungen automatisch endgültig, ausser eine Aufbewahrungspflicht ist dokumentiert. Dieselbe Regel steuert über `api::aufbewahrungsfrist_abgelaufen()` auch die Löschung in `local_lerndokumentation`, `local_bildungsbericht` und `local_uekkn`.
 - **Ausbildungsstand**: Beruf, Lehrjahr und Semester werden aus zwei Profilfeldern (Beruf, Jahrgang) berechnet, mit konfigurierbarer Lehrdauer je Beruf.
 - **Versetzungsplan**: wöchentlicher CSV-Import (Webservice oder manueller Upload) der betrieblichen Einsätze, mit Kompetenzabdeckung je Ausbildungsblock. Ein Block kann auf einen bestehenden Moodle-Kurs verweisen, der während des Einsatzes in „Meine Lehre" verlinkt wird; Einschreibungen und Rechte bleiben dabei unberührt. Die Schnittstelle steht in [docs/schnittstelle_versetzungsplan.md](https://github.com/jsAce7/moodle-local_berufsbildung/blob/main/docs/schnittstelle_versetzungsplan.md), Beispieldaten und ein PowerShell-Importskript in [beispiele/](https://github.com/jsAce7/moodle-local_berufsbildung/tree/main/beispiele).
@@ -120,6 +121,7 @@ Alle im Systemkontext. Die Verwaltungsseiten hängen unter *Website-Administrati
 | `local/berufsbildung:importplan` | niemand | *Ausbildungsplanung ▸ Versetzungsplan-Import* und der Webservice. Wird gezielt dem Dienstkonto zugewiesen. |
 | `local/berufsbildung:approveplan` | Manager | *Ausbildungsplanung ▸ Versetzungsplan-Freigabe*: zurückgehaltene Lieferungen prüfen, freigeben oder verwerfen. Wer sie hat, wird benachrichtigt, sobald eine Lieferung wartet; Site-Admins ebenfalls. |
 | `local/berufsbildung:manageaufbewahrung` | Manager | *Allgemein ▸ Aufbewahrungspflichten* |
+| `local/berufsbildung:manageaufloesung` | Manager | *Lernende und Zuordnungen ▸ Aufgelöste Lehrverträge*: Auflösung erfassen, ändern, aufheben. Wer sie hat, erhält die Mitteilung, wenn ein anderes Plugin eine Auflösung erfasst. |
 
 Die Systemeinstellungen bleiben Sache von `moodle/site:config`.
 
@@ -219,6 +221,11 @@ api::get_block_name(int $blockid): ?string
 api::get_berufe(): array
 api::ist_uek_extern(int $userid): bool
 api::get_ausbildungsende(int $lernendeid): ?int
+api::get_regulaeres_ausbildungsende(int $lernendeid): ?int
+api::ist_lehrvertrag_aufgeloest(int $lernendeid): bool
+api::get_aufloesung(int $lernendeid): ?\stdClass
+api::lehrvertrag_aufloesen(int $lernendeid, int $letztertag, ?string $grund, string $quelle): void
+api::aufloesung_fehler(int $lernendeid, int $letztertag): ?string
 api::ist_ausbildung_beendet(int $lernendeid, ?int $stichtag = null): bool
 api::hat_aufbewahrungspflicht(int $lernendeid, ?int $stichtag = null): bool
 api::darf_personendaten_geloescht_werden(int $lernendeid, ?int $stichtag = null): bool
@@ -226,7 +233,7 @@ api::aufbewahrungsfrist_abgelaufen(int $lernendeid, ?int $stichtag = null): bool
 api::termine_nachfuehren(int $lernendeid): void
 ```
 
-Alle Stichtag-Parameter akzeptieren `null` für "jetzt" — nie stillschweigend annehmen. Die vollständige Liste mit Beschreibungen steht in [classes/api.php](classes/api.php).
+Alle Stichtag-Parameter akzeptieren `null` für "jetzt" — nie stillschweigend annehmen. Nach einer Auflösung des Lehrvertrags rechnen `get_ausbildungsende()`, `get_ausbildungsstand()`, `get_ausbildungsphase()` und `get_semester_grenzen()` mit dem letzten Tag des Lehrverhältnisses; `get_regulaeres_ausbildungsende()` liefert das Ende ohne Auflösung. Die vollständige Liste mit Beschreibungen steht in [classes/api.php](classes/api.php).
 
 **Nachweisquellen.** Ein aufsetzendes Plugin meldet sich mit der Funktion `<komponente>_berufsbildung_nachweis_provider()` in seiner `lib.php` an. Sie gibt ein Objekt zurück, das `\local_berufsbildung\nachweis\provider` umsetzt. Optionale Interfaces im selben Namespace erweitern eine Quelle: `erfassbare_quelle`, `quelle_mit_hinweis`, `quelle_mit_faelligkeiten`, `quelle_mit_zusammenfassung`, `quelle_mit_ausstehenden`, `quelle_mit_zustaendigen_aktion` und `quelle_mit_schnellaktion`. `nachweis\collector` prüft die Zuständigkeit, bevor er eine Quelle fragt (Architekturregel 7). Angemeldet sind heute `local_lerndokumentation`, `local_uekkn` und `local_bildungsbericht`.
 
@@ -237,6 +244,8 @@ Alle Stichtag-Parameter akzeptieren `null` für "jetzt" — nie stillschweigend 
 Einsatz gilt als offizieller Ausbildungsnachweis und wird bei einer Löschanfrage **nicht** gelöscht (Architekturregel 5), ebenso wenig die Verknüpfungen mit globalen Gruppen — nur der ausführende Account eines Versetzungsplan-Imports und die bearbeitende Person eines Ausbildungsblocks werden anonymisiert.
 
 Zuordnung folgt einer feineren Regel (Architekturregel 2): **während laufender Ausbildung** bleibt sie immer unangetastet, auch bei einer eigenen Löschanfrage. Der Lehrabschluss selbst beendet eine laufende Zuordnung bewusst nicht, `gueltig_bis` bleibt `NULL` ([docs/konzept.md](https://github.com/jsAce7/moodle-local_berufsbildung/blob/main/docs/konzept.md) §13.4). **Nach Lehrabschluss** wird eine Löschanfrage sofort honoriert, und unabhängig von jeder Anfrage löscht der wöchentliche Task `task\zuordnung_retention` automatisch, sobald die konfigurierte Frist (Standard 12 Monate) verstrichen ist — beides ausser bei dokumentierter Aufbewahrungspflicht. **Eine Löschung des Kontos der lernenden Person** entfernt ihre Zuordnungen immer sofort und unbedingt, auch mitten in einer laufenden Ausbildung: ein Observer auf `\core\event\user_deleted` bereinigt, ohne auf einen Löschantrag in `tool_dataprivacy` zu warten (`service\konto_bereinigung_service`). Mit den Zuordnungen verschwinden jeweils auch die Aufbewahrungsvermerke und die Teilnahmeart der Person. **Eine Löschung des Kontos einer Berufsbildner/in** beendet deren laufende Zuordnungen, löscht noch nicht begonnene und deaktiviert ihre Verknüpfungen mit globalen Gruppen; die beendeten Zuordnungen bleiben als Ausbildungshistorie der Lernenden bis zu deren Aufbewahrungsfrist. Wer Datensätze zuletzt bearbeitet hat (`usermodified` in allen Tabellen), wird bei einer Löschanfrage auf 0 gesetzt. Details und Begründung stehen als Kommentar direkt im Provider.
+
+**Aufgelöste Lehrverträge** stehen im Datenexport der Person. Nach einer Auflösung beginnt die Aufbewahrungsfrist mit dem letzten Tag des Lehrverhältnisses. Die Auflösung selbst bleibt aber länger, bis die Frist auch ab dem regulären Lehrende abgelaufen ist (`service\aufloesung_service::bereinigen()` im Task `task\zuordnung_retention`): Die aufsetzenden Plugins löschen in eigenen Läufen, und ohne die Auflösung rechneten sie wieder mit dem regulären Ende. Bei einer Kontolöschung verschwindet sie sofort.
 
 ## Entwicklung
 

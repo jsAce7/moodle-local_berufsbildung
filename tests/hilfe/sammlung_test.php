@@ -119,6 +119,7 @@ final class sammlung_test extends \advanced_testcase {
         $this->assertSame([
             'berufsbildung-zuordnungen',
             'berufsbildung-globale-gruppen',
+            'berufsbildung-aufloesung',
             'berufsbildung-aufbewahrung',
         ], $this->anker($je)[abschnitt::LEITUNG]);
         $this->assertTrue($je[abschnitt::LEITUNG][0]->kontext['darfaendern']);
@@ -232,7 +233,7 @@ final class sammlung_test extends \advanced_testcase {
             }
         }
 
-        $this->assertCount(12, $templates);
+        $this->assertCount(13, $templates);
         foreach ($templates as $i => $template) {
             $html = $OUTPUT->render_from_template($template, $kontexte[$i]);
             $this->assertNotSame('', trim($html), $template);

@@ -31,6 +31,7 @@ use local_berufsbildung\persistent\block;
 use local_berufsbildung\persistent\einsatz;
 use local_berufsbildung\persistent\teilnahmeprofil;
 use local_berufsbildung\persistent\zuordnung;
+use local_berufsbildung\service\aufloesung_service;
 use local_berufsbildung\service\beruf_katalog;
 use local_berufsbildung\service\fachvorgesetzte_service;
 use local_berufsbildung\service\kohorten_resolver;
@@ -293,7 +294,10 @@ class api {
      * Beruf, Lehrjahr und Semester einer lernenden Person zum Stichtag.
      *
      * Null, wenn Beruf oder Jahrgang im Profil fehlen, oder wenn die Lehre
-     * zum Stichtag noch nicht begonnen hat bzw. bereits beendet ist.
+     * zum Stichtag noch nicht begonnen hat bzw. bereits beendet ist - auch
+     * vorzeitig, durch eine Aufloesung des Lehrvertrags. Das Semester, in
+     * das der letzte Tag des Lehrverhaeltnisses faellt, endet dann mit ihm
+     * und ist das letzte (semesterbis, gesamtsemester).
      *
      * @param int $lernendeid
      * @param int|null $stichtag Timestamp, null bedeutet "jetzt"
@@ -314,6 +318,16 @@ class api {
         }
 
         [$semestervon, $semesterbis] = $calculator->semester_grenzen($parameter['jahrgang'], $semester);
+        $gesamtsemester = $parameter['lehrdauer'];
+
+        $aufloesungsende = aufloesung_service::ende($lernendeid);
+        if ($aufloesungsende !== null) {
+            if ($stichtag > $aufloesungsende) {
+                return null;
+            }
+            $semesterbis = min($semesterbis, $aufloesungsende);
+            $gesamtsemester = $calculator->berechne_semester($parameter['jahrgang'], $aufloesungsende) ?? $gesamtsemester;
+        }
 
         return new ausbildungsstand(
             beruf: $parameter['beruf'],
@@ -322,7 +336,7 @@ class api {
             lehrjahr: (int) ceil($semester / 2),
             semestervon: $semestervon,
             semesterbis: $semesterbis,
-            gesamtsemester: $parameter['lehrdauer'],
+            gesamtsemester: $gesamtsemester,
         );
     }
 
@@ -446,12 +460,35 @@ class api {
     /**
      * Timestamp des Endes der Ausbildung (letztes Semester, letzter Tag) -
      * unabhaengig davon, ob dieser Zeitpunkt in der Vergangenheit oder
-     * Zukunft liegt. Null, wenn Beruf oder Jahrgang nicht aufloesbar sind.
+     * Zukunft liegt. Ist der Lehrvertrag aufgeloest, die letzte Sekunde des
+     * letzten Tages des Lehrverhaeltnisses. Null, wenn Beruf oder Jahrgang
+     * nicht aufloesbar sind.
+     *
+     * Davon haengen Lehrabschluss und Aufbewahrungsfrist in allen
+     * aufsetzenden Plugins ab.
      *
      * @param int $lernendeid
      * @return int|null
      */
     public static function get_ausbildungsende(int $lernendeid): ?int {
+        $regulaer = self::get_regulaeres_ausbildungsende($lernendeid);
+        if ($regulaer === null) {
+            return null;
+        }
+        $aufloesungsende = aufloesung_service::ende($lernendeid);
+
+        return $aufloesungsende !== null ? min($regulaer, $aufloesungsende) : $regulaer;
+    }
+
+    /**
+     * Ende der Ausbildung laut Beruf, Jahrgang und Lehrdauer, ohne
+     * Aufloesung des Lehrvertrags - fuer Anzeigen ("urspruenglich bis") und
+     * die Pruefung, ob ein letzter Tag vor diesem Ende liegt.
+     *
+     * @param int $lernendeid
+     * @return int|null Null, wenn Beruf oder Jahrgang nicht aufloesbar sind
+     */
+    public static function get_regulaeres_ausbildungsende(int $lernendeid): ?int {
         $parameter = self::resolve_ausbildungsparameter($lernendeid);
         if ($parameter === null) {
             return null;
@@ -571,6 +608,13 @@ class api {
         $calculator = new semester_calculator($parameter['startmonat'], $parameter['lehrdauer']);
         $stichtag ??= time();
 
+        // Nach einer Aufloesung des Lehrvertrags ist die Lehre beendet wie
+        // nach dem regulaeren Abschluss.
+        $aufloesungsende = aufloesung_service::ende($lernendeid);
+        if ($aufloesungsende !== null && $stichtag > $aufloesungsende) {
+            return self::PHASE_BEENDET;
+        }
+
         if ($calculator->berechne_semester($parameter['jahrgang'], $stichtag) !== null) {
             return self::PHASE_LAUFEND;
         }
@@ -587,6 +631,10 @@ class api {
      * (etwa Nachweise) - ohne je Datum erneut das Profil aufloesen zu
      * muessen.
      *
+     * Ist der Lehrvertrag aufgeloest, enden die Semester mit dem letzten Tag
+     * des Lehrverhaeltnisses: Spaetere fallen weg, das Semester dieses Tages
+     * endet mit ihm.
+     *
      * @param int $lernendeid
      * @return array<int, array{0: int, 1: int}> Semesternummer => [von, bis],
      *         leer wenn Beruf oder Jahrgang nicht aufloesbar sind
@@ -598,10 +646,18 @@ class api {
         }
 
         $calculator = new semester_calculator($parameter['startmonat'], $parameter['lehrdauer']);
+        $aufloesungsende = aufloesung_service::ende($lernendeid);
 
         $grenzen = [];
         for ($semester = 1; $semester <= $parameter['lehrdauer']; $semester++) {
-            $grenzen[$semester] = $calculator->semester_grenzen($parameter['jahrgang'], $semester);
+            [$von, $bis] = $calculator->semester_grenzen($parameter['jahrgang'], $semester);
+            if ($aufloesungsende !== null) {
+                if ($von > $aufloesungsende) {
+                    break;
+                }
+                $bis = min($bis, $aufloesungsende);
+            }
+            $grenzen[$semester] = [$von, $bis];
         }
 
         return $grenzen;
@@ -1169,5 +1225,62 @@ class api {
         } catch (\Throwable $e) {
             debugging('local_berufsbildung: Termine von ' . $lernendeid . ' nicht nachgefuehrt: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Ist der Lehrvertrag dieser Person vorzeitig aufgeloest? Unabhaengig
+     * davon, ob der letzte Tag schon vorbei ist - ob die Lehre beendet ist,
+     * sagt ist_ausbildung_beendet().
+     *
+     * @param int $lernendeid
+     * @return bool
+     */
+    public static function ist_lehrvertrag_aufgeloest(int $lernendeid): bool {
+        return aufloesung_service::letzter_tag($lernendeid) !== null;
+    }
+
+    /**
+     * Die Aufloesung des Lehrvertrags fuer Anzeigen, null ohne.
+     *
+     * @param int $lernendeid
+     * @return \stdClass|null letzter_tag (00:00 Uhr), ende (letzte Sekunde), grund,
+     *         quelle (Komponente oder leer), usermodified, timemodified
+     */
+    public static function get_aufloesung(int $lernendeid): ?\stdClass {
+        return (new aufloesung_service())->get($lernendeid);
+    }
+
+    /**
+     * Erfasst die vorzeitige Aufloesung des Lehrvertrags oder aendert sie.
+     * Ab dem Tag nach $letztertag gilt die Lehre als beendet, mit allen
+     * Folgen fuer Faelligkeiten, Lehrabschluss und Aufbewahrung.
+     *
+     * Prueft keine Berechtigung: Der Aufrufer prueft seine eigene
+     * Capability und die Zustaendigkeit (Architekturregel 7 gilt sinngemaess).
+     * Die Verwaltung erhaelt eine Mitteilung, wenn $quelle gesetzt ist.
+     *
+     * @param int $lernendeid
+     * @param int $letztertag Ein Zeitpunkt am letzten Tag des Lehrverhaeltnisses
+     * @param string|null $grund Bemerkung, optional
+     * @param string $quelle Aufrufende Komponente, z.B. 'local_bildungsbericht'
+     * @throws \moodle_exception Wenn der Tag nicht zwischen Lehrbeginn und regulaerem Ende liegt
+     */
+    public static function lehrvertrag_aufloesen(int $lernendeid, int $letztertag, ?string $grund, string $quelle): void {
+        (new aufloesung_service())->erfassen($lernendeid, $letztertag, $grund, $quelle);
+    }
+
+    /**
+     * Warum sich der Lehrvertrag mit diesem letzten Tag nicht aufloesen
+     * laesst, als Text - null, wenn es geht. Fuer die Pruefung im Formular
+     * eines aufrufenden Plugins.
+     *
+     * @param int $lernendeid
+     * @param int $letztertag
+     * @return string|null
+     */
+    public static function aufloesung_fehler(int $lernendeid, int $letztertag): ?string {
+        $fehler = aufloesung_service::fehler($lernendeid, aufloesung_service::tagesbeginn($letztertag));
+
+        return $fehler !== null ? get_string($fehler, 'local_berufsbildung') : null;
     }
 }

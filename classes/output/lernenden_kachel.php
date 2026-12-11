@@ -73,6 +73,8 @@ class lernenden_kachel {
      *        stationen::aktuelle(), in einer eigenen Spalte. Null blendet die
      *        Spalte aus - wo keine Quelle Stationen kennt. Leer haelt die
      *        Spalte frei, damit die Zeilen untereinander buendig bleiben.
+     * @param int|null $aufloesungletztertag Letzter Tag des Lehrverhaeltnisses
+     *        bei einer Aufloesung des Lehrvertrags, siehe api::get_aufloesung().
      */
     public static function render(
         string $name,
@@ -87,7 +89,8 @@ class lernenden_kachel {
         int $lernendeid = 0,
         array $schnellaktionen = [],
         int $anzahlwahlpflichtoffen = 0,
-        ?array $stationen = null
+        ?array $stationen = null,
+        ?int $aufloesungletztertag = null
     ): string {
         global $OUTPUT;
 
@@ -99,6 +102,12 @@ class lernenden_kachel {
             'haseinsatz' => $einsatzname !== null,
             'einsatzname' => $einsatzname ?? '',
             'hatstand' => $stand !== null,
+            'hasaufloesung' => $aufloesungletztertag !== null,
+            'aufloesungtext' => $aufloesungletztertag !== null ? get_string(
+                'aufloesung:kachel',
+                'local_berufsbildung',
+                userdate($aufloesungletztertag, get_string('strftimedatefullshort', 'langconfig'))
+            ) : '',
             'ausbildungsstand' => $stand !== null ? get_string('form:ausbildungsstand', 'local_berufsbildung', (object) [
                 'beruf' => $stand->beruf,
                 'lehrjahr' => $stand->lehrjahr,

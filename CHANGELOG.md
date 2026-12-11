@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0] — 2026-12-11
+
+### Neu
+
+- **Aufgelöste Lehrverträge.** Wird ein Lehrvertrag vorzeitig aufgelöst, erfasst die Verwaltung unter *Lernende und Zuordnungen ▸ Aufgelöste Lehrverträge* (`aufloesungen.php`) den letzten Tag des Lehrverhältnisses, auf Wunsch mit Bemerkung. Ab dem Tag danach gilt die Lehre als beendet wie nach einem regulären Abschluss: `api::get_ausbildungsende()` liefert das Ende dieses Tages, `get_ausbildungsstand()` endet dort (das Semester des letzten Tags endet mit ihm, `gesamtsemester` zählt nur bis dorthin), `get_ausbildungsphase()` meldet danach `PHASE_BEENDET`, `get_semester_grenzen()` lässt spätere Semester weg. Damit fallen in den aufsetzenden Plugins Fälligkeiten und Erinnerungen weg, und die Aufbewahrungsfrist beginnt mit dem letzten Tag. Zuordnungen bleiben bestehen, wie beim regulären Abschluss. Eine irrtümliche Auflösung lässt sich aufheben.
+- Neue API: `api::lehrvertrag_aufloesen()` (ohne Berechtigungsprüfung, der Aufrufer prüft), `api::ist_lehrvertrag_aufgeloest()`, `api::get_aufloesung()`, `api::aufloesung_fehler()` und `api::get_regulaeres_ausbildungsende()`. Events `lehrvertrag_aufgeloest` und `aufloesung_aufgehoben` im Benutzerkontext der lernenden Person.
+- Neue Capability `local/berufsbildung:manageaufloesung` (Manager/in). Erfasst ein anderes Plugin die Auflösung (etwa der Bildungsbericht aus dem Probezeitbericht), erhält die Verwaltung die Mitteilung *Lehrvertrag aufgelöst*.
+- „Meine Lernenden“ zeigt bei der Person „Lehrvertrag aufgelöst, letzter Tag …“, „Meine Lehre“ nach dem letzten Tag „Lehrverhältnis aufgelöst“ statt „Ausbildung abgeschlossen“. Neuer Hilfeabschnitt *Aufgelöste Lehrverträge*.
+
+### Datenschutz
+
+- Die Auflösung (Tabelle `local_berufsbildung_aufloesung`) steht im Datenexport der Person. Gelöscht wird sie erst, wenn die Aufbewahrungsfrist auch ab dem regulären Lehrende abgelaufen ist (`task\zuordnung_retention`), weil die aufsetzenden Plugins in eigenen Läufen löschen und sonst wieder mit dem regulären Ende rechneten; bei einer Kontolöschung sofort.
+
 ## [2.0.0] — 2026-12-08
 
 Verlangt Moodle 5.3 LTS. Moodle 4.5 wird nicht mehr unterstützt.

@@ -52,6 +52,7 @@ class konto_bereinigung_service {
         'local_berufsbildung_plan_import',
         'local_berufsbildung_einsatz_aenderung',
         'local_berufsbildung_aufbewahrung',
+        'local_berufsbildung_aufloesung',
         'local_berufsbildung_teilnahmeprofil',
     ];
 
@@ -65,6 +66,9 @@ class konto_bereinigung_service {
     public function bereinige_geloeschtes_konto(int $userid, ?string $email): void {
         $this->anonymisiere_bearbeitungsspuren($userid, $email);
         (new zuordnung_retention_service())->loesche_fuer_lernende($userid);
+        // Anders als bei der Aufbewahrungsfrist sofort: die aufsetzenden
+        // Plugins loeschen bei einem geloeschten Konto ohnehin alles.
+        (new aufloesung_service())->loesche_fuer($userid);
         (new zuordnung_service())->beende_fuer_geloeschtes_konto($userid);
         // Ein geloeschtes Konto ist nirgends mehr fachvorgesetzt.
         (new fachvorgesetzte_service())->entferne_person($userid);
@@ -112,6 +116,7 @@ class konto_bereinigung_service {
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_kohorten_link} k
                                  WHERE k.berufsbildnerid = u.id AND k.aktiv = 1)
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_aufbewahrung} a WHERE a.lernendeid = u.id)
+                     OR EXISTS (SELECT 1 FROM {local_berufsbildung_aufloesung} al WHERE al.lernendeid = u.id)
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_teilnahmeprofil} t WHERE t.userid = u.id)
                      OR EXISTS (SELECT 1 FROM {local_berufsbildung_block_fv} f WHERE f.userid = u.id))",
             ['jetzt' => time()]

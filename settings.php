@@ -38,6 +38,7 @@ $verwaltungscaps = [
     'local/berufsbildung:importplan',
     'local/berufsbildung:approveplan',
     'local/berufsbildung:manageaufbewahrung',
+    'local/berufsbildung:manageaufloesung',
 ];
 
 $hatverwaltung = $hassiteconfig;
@@ -243,6 +244,13 @@ if ($hatverwaltung) {
         new lang_string('admin:zuordnungen', 'local_berufsbildung'),
         new moodle_url('/local/berufsbildung/zuordnung.php'),
         'local/berufsbildung:viewzuordnung'
+    ));
+
+    $ADMIN->add('ausbildungsverwaltung_organisation', new admin_externalpage(
+        'local_berufsbildung_aufloesung',
+        new lang_string('aufloesung:uebersicht', 'local_berufsbildung'),
+        new moodle_url('/local/berufsbildung/aufloesungen.php'),
+        'local/berufsbildung:manageaufloesung'
     ));
 
     $ADMIN->add('ausbildungsverwaltung_organisation', new admin_externalpage(

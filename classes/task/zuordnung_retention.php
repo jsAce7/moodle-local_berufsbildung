@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace local_berufsbildung\task;
 
 use core\task\scheduled_task;
+use local_berufsbildung\service\aufloesung_service;
 use local_berufsbildung\service\konto_bereinigung_service;
 use local_berufsbildung\service\zuordnung_retention_service;
 
@@ -56,6 +57,11 @@ class zuordnung_retention extends scheduled_task {
         }
 
         $ergebnis = (new zuordnung_retention_service())->bereinige_abgelaufene();
+
+        $aufloesungen = (new aufloesung_service())->bereinigen();
+        if ($aufloesungen > 0) {
+            mtrace(sprintf('local_berufsbildung: %d Aufloesung(en) von Lehrvertraegen geloescht.', $aufloesungen));
+        }
 
         mtrace(sprintf(
             'local_berufsbildung: %d Person(en) geprueft, %d geloescht, %d wegen Aufbewahrungspflicht uebersprungen.',

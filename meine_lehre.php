@@ -116,7 +116,10 @@ if ($stand !== null) {
     echo html_writer::start_tag('div', ['class' => 'local-berufsbildung-herokarte-info']);
 
     if ($istbeendet) {
-        echo html_writer::tag('p', get_string('meine_lehre:abgeschlossen', 'local_berufsbildung', (object) [
+        // Nach einer Aufloesung des Lehrvertrags endet die Lehre vorzeitig,
+        // "abgeschlossen" stimmte dann nicht.
+        $schluessel = api::ist_lehrvertrag_aufgeloest($lernendeid) ? 'meine_lehre:aufgeloest' : 'meine_lehre:abgeschlossen';
+        echo html_writer::tag('p', get_string($schluessel, 'local_berufsbildung', (object) [
             'beruf' => $stand->beruf,
             'datum' => userdate((int) $ausbildungsende, $datumsformat),
         ]), ['class' => 'text-muted mb-0']);

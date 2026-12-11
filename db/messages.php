@@ -45,4 +45,15 @@ $messageproviders = [
             'email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
         ],
     ],
+    // Eine zustaendige Person hat die Aufloesung eines Lehrvertrags
+    // erfasst (etwa aus dem Probezeitbericht), siehe
+    // service\aufloesung_service. An die Verwaltung, damit sie Profil,
+    // Zuordnungen und globale Gruppen nachfuehren kann.
+    'lehrvertrag_aufgeloest' => [
+        'capability' => 'local/berufsbildung:manageaufloesung',
+        'defaults' => [
+            'popup' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+            'email' => MESSAGE_PERMITTED + MESSAGE_DEFAULT_ENABLED,
+        ],
+    ],
 ];

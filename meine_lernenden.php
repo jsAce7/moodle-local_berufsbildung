@@ -521,7 +521,8 @@ if (empty($eintraege)) {
                     static fn ($einzelstationen) => $einzelstationen->aktuelle(),
                     $stationen
                 )))
-                : null
+                : null,
+            aufloesungletztertag: api::get_aufloesung($lernendeid)?->letzter_tag
         );
     }
 
